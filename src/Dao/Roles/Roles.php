@@ -79,4 +79,27 @@ class Roles extends Table
         $insSql = "INSERT INTO funciones_roles (rolescod, fncod, fnrolest, fnexp) VALUES (:rolescod, :fncod, :fnrolest, NULL);";
         return self::executeNonQuery($insSql, ["rolescod" => $rolescod, "fncod" => $fncod, "fnrolest" => $fnrolest]);
     }
+
+    public static function transaccionalAsignacionFunciones(string $rolescod, array $fncods)
+    {
+        $conn = self::getConn();
+        try {
+            $conn->beginTransaction();
+            // eliminar existentes usando la misma conexión
+            $delSql = "DELETE FROM funciones_roles WHERE rolescod = :rolescod;";
+            self::executeNonQuery($delSql, ["rolescod" => $rolescod], $conn);
+
+            $insSql = "INSERT INTO funciones_roles (rolescod, fncod, fnrolest, fnexp) VALUES (:rolescod, :fncod, :fnrolest, NULL);";
+            foreach ($fncods as $fn) {
+                self::executeNonQuery($insSql, ["rolescod" => $rolescod, "fncod" => $fn, "fnrolest" => 'ACT'], $conn);
+            }
+
+            $conn->commit();
+            return true;
+        } catch (\Exception $ex) {
+            $conn->rollBack();
+            error_log($ex->getMessage());
+            return false;
+        }
+    }
 }

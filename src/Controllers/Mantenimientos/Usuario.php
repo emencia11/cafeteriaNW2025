@@ -151,7 +151,19 @@ class Usuario extends PublicController
         $this->useremail = $_POST["useremail"] ?? '';
         $this->username = $_POST["username"] ?? '';
         $this->userpswd = $_POST["userpswd"] ?? '';
-        $this->userfching = $_POST["userfching"] ?? '';
+        // userfching expected from HTML5 datetime-local (e.g. 2025-12-01T14:30)
+        $rawUserFching = $_POST["userfching"] ?? '';
+        if (!empty($rawUserFching)) {
+            $dt = \DateTime::createFromFormat('Y-m-d\\TH:i', $rawUserFching);
+            if ($dt !== false) {
+                $this->userfching = $dt->format('Y-m-d H:i:s');
+            } else {
+                // fallback: accept already formatted DB datetime
+                $this->userfching = $rawUserFching;
+            }
+        } else {
+            $this->userfching = '';
+        }
         $this->userpswdest = $_POST["userpswdest"] ?? '';
         $this->userpswdexp = $_POST["userpswdexp"] ?? '';
         $this->userest = $_POST["userest"] ?? '';
@@ -190,7 +202,17 @@ class Usuario extends PublicController
         $viewData["useremail"] = $this->useremail;
         $viewData["username"] = $this->username;
         $viewData["userpswd"] = $this->userpswd;
-        $viewData["userfching"] = $this->userfching;
+        // convert DB datetime (Y-m-d H:i:s) to HTML5 datetime-local (Y-m-d\TH:i)
+        if (!empty($this->userfching)) {
+            $dt = \DateTime::createFromFormat('Y-m-d H:i:s', $this->userfching);
+            if ($dt !== false) {
+                $viewData["userfching"] = $dt->format('Y-m-d\\TH:i');
+            } else {
+                $viewData["userfching"] = $this->userfching;
+            }
+        } else {
+            $viewData["userfching"] = '';
+        }
         $viewData["userpswdest"] = $this->userpswdest;
         $viewData["userpswdexp"] = $this->userpswdexp;
         $viewData["userest"] = $this->userest;

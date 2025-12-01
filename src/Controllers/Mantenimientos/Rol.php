@@ -3,10 +3,11 @@
 namespace Controllers\Mantenimientos;
 
 use Controllers\PublicController;
+use Views\Renderer;
 use Utilities\Site;
 use Utilities\Validators;
-use Views\Renderer;
-use Dao\Roles\Roles as DAORoles;
+use Dao\Roles\Roles as RolesDAO;
+use Dao\Funciones\Funciones as FuncionesDAO;
 use Exception;
 
 const RolList = "index.php?page=Mantenimientos-Roles";
@@ -24,7 +25,7 @@ class Rol extends PublicController
     private string $mode = '';
     private string $rolescod = '';
     private string $rolesdsc = '';
-    private string $rolesest = '';
+    private string $rolesest = 'ACT';
 
     private string $validationToken = '';
     private array $errores = [];
@@ -39,38 +40,30 @@ class Rol extends PublicController
                     try {
                         switch ($this->mode) {
                             case "INS":
-                                $affectedRows = DAORoles::crearRol(
-                                    $this->rolescod,
-                                    $this->rolesdsc,
-                                    $this->rolesest
-                                );
-                                if ($affectedRows > 0) {
-                                    // procesar asignación de funciones si vienen en POST
+                                $affected = RolesDAO::crearRol($this->rolescod, $this->rolesdsc, $this->rolesest);
+                                if ($affected > 0) {
+                                    // procesar funciones asignadas
                                     $this->procesarFuncionesPost();
                                     Site::redirectToWithMsg(RolList, "Rol creado satisfactoriamente.");
                                 }
                                 break;
                             case "UPD":
-                                $affectedRows = DAORoles::actualizarRol(
-                                    $this->rolescod,
-                                    $this->rolesdsc,
-                                    $this->rolesest
-                                );
-                                if ($affectedRows > 0) {
+                                $affected = RolesDAO::actualizarRol($this->rolescod, $this->rolesdsc, $this->rolesest);
+                                if ($affected > 0) {
                                     $this->procesarFuncionesPost();
                                     Site::redirectToWithMsg(RolList, "Rol actualizado satisfactoriamente.");
                                 }
                                 break;
                             case "DEL":
-                                $affectedRows = DAORoles::eliminarRol($this->rolescod);
-                                if ($affectedRows > 0) {
+                                $affected = RolesDAO::eliminarRol($this->rolescod);
+                                if ($affected > 0) {
                                     Site::redirectToWithMsg(RolList, "Rol eliminado satisfactoriamente.");
                                 }
                                 break;
                         }
                     } catch (Exception $err) {
                         error_log($err, 0);
-                        $this->errores[] = $err;
+                        $this->errores[] = $err->getMessage();
                     }
                 }
             }
@@ -87,10 +80,10 @@ class Rol extends PublicController
             $this->mode = $_GET["mode"];
             if ($this->mode !== "INS") {
                 if (!isset($_GET["id"])) {
-                    throw new Exception("Código no es válido");
+                    throw new Exception("ID no es válido");
                 }
                 $tmpId = $_GET["id"];
-                $tmpRol = DAORoles::obtenerRolPorCodigo($tmpId);
+                $tmpRol = RolesDAO::obtenerRolPorCodigo($tmpId);
                 if (count($tmpRol) === 0) {
                     throw new Exception("No se encontró el registro");
                 }
@@ -106,7 +99,6 @@ class Rol extends PublicController
     private function validarPostData(): array
     {
         $errors = [];
-
         $this->validationToken = $_POST["vlt"] ?? '';
         if (isset($_SESSION[$this->name . "_token"]) && $_SESSION[$this->name . "_token"] !== $this->validationToken) {
             throw new Exception("Error de validación de Token");
@@ -117,11 +109,10 @@ class Rol extends PublicController
         $this->rolesest = $_POST["rolesest"] ?? '';
 
         if (Validators::IsEmpty($this->rolescod)) {
-            $errors[] = "El código del rol no puede ir vacío.";
+            $errors[] = "Código de rol no puede ir vacío.";
         }
-
         if (!in_array($this->rolesest, ["ACT", "INA", "BLQ"])) {
-            $errors[] = "Estado inválido.";
+            $errors[] = "Estado de rol inválido.";
         }
 
         return $errors;
@@ -138,11 +129,9 @@ class Rol extends PublicController
         $viewData = [];
         $viewData["mode"] = $this->mode;
         $viewData["modeDsc"] = $this->modes[$this->mode];
-
         if ($this->mode !== "INS") {
-            $viewData["modeDsc"] = sprintf($viewData["modeDsc"], $this->rolescod);
+            $viewData["modeDsc"] = sprintf($viewData["modeDsc"], $this->rolesdsc);
         }
-
         $viewData["rolescod"] = $this->rolescod;
         $viewData["rolesdsc"] = $this->rolesdsc;
         $viewData["rolesest"] = $this->rolesest;
@@ -157,22 +146,22 @@ class Rol extends PublicController
         $viewData["readonly"] = in_array($this->mode, ["DSP", "DEL"]) ? "readonly" : "";
         $viewData["isDisplay"] = $this->mode === "DSP";
         $viewData["selected" . $this->rolesest] = "selected";
+
         // funciones disponibles y asignadas
-        $allFunciones = \Dao\Funciones\Funciones::obtenerFunciones();
-        // marcar funciones asignadas
+        $allFunciones = FuncionesDAO::obtenerFunciones();
         $assigned = [];
         if ($this->mode !== "INS") {
-            $asig = DAORoles::obtenerFuncionesPorRol($this->rolescod);
+            $asig = RolesDAO::obtenerFuncionesPorRol($this->rolescod);
             foreach ($asig as $a) {
                 $assigned[] = $a["fncod"];
             }
         }
-        $funcionesMarked = [];
+        $funcsMarked = [];
         foreach ($allFunciones as $f) {
             $f["checked"] = in_array($f["fncod"], $assigned) ? "checked" : "";
-            $funcionesMarked[] = $f;
+            $funcsMarked[] = $f;
         }
-        $viewData["funciones"] = $funcionesMarked;
+        $viewData["funciones"] = $funcsMarked;
         $viewData["rolFunciones"] = $assigned;
 
         return $viewData;
@@ -180,15 +169,17 @@ class Rol extends PublicController
 
     private function procesarFuncionesPost()
     {
-        // recibe array fncods[] del formulario
-        $fncods = $_POST["fncods"] ?? [];
-        // eliminar existentes
-        DAORoles::eliminarFuncionesPorRol($this->rolescod);
-        // asignar nuevas
-        if (is_array($fncods) && count($fncods) > 0) {
-            foreach ($fncods as $fn) {
-                DAORoles::asignarFuncionARol($this->rolescod, $fn);
-            }
+        $funciones = $_POST["funciones"] ?? [];
+        $rolescod = $this->rolescod;
+        if ($this->mode === "INS") {
+            // si no viene el id en el formulario, no procesamos aquí
+            if (empty($rolescod)) return;
+        }
+        RolesDAO::eliminarFuncionesPorRol($rolescod);
+        if (is_array($funciones) && count($funciones) > 0) {
+            // usar método transaccional
+            RolesDAO::transaccionalAsignacionFunciones($rolescod, $funciones);
         }
     }
 }
+
