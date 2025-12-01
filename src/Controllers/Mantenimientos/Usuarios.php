@@ -16,6 +16,12 @@ class Usuarios extends PublicController
 
         foreach ($tmpUsuarios as $usuario) {
             $usuarioNormalizado = $usuario;
+            // obtener roles asignados (si existen)
+            $rolesAsignados = UsuarioDAO::obtenerRolesPorUsuario(intval($usuario["usercod"]));
+            $usuarioNormalizado["roles"] = [];
+            foreach ($rolesAsignados as $r) {
+                $usuarioNormalizado["roles"][] = $r;
+            }
 
             $viewData["usuarios"][] = $usuarioNormalizado;
         }

@@ -45,6 +45,8 @@ class Rol extends PublicController
                                     $this->rolesest
                                 );
                                 if ($affectedRows > 0) {
+                                    // procesar asignación de funciones si vienen en POST
+                                    $this->procesarFuncionesPost();
                                     Site::redirectToWithMsg(RolList, "Rol creado satisfactoriamente.");
                                 }
                                 break;
@@ -55,6 +57,7 @@ class Rol extends PublicController
                                     $this->rolesest
                                 );
                                 if ($affectedRows > 0) {
+                                    $this->procesarFuncionesPost();
                                     Site::redirectToWithMsg(RolList, "Rol actualizado satisfactoriamente.");
                                 }
                                 break;
@@ -154,7 +157,38 @@ class Rol extends PublicController
         $viewData["readonly"] = in_array($this->mode, ["DSP", "DEL"]) ? "readonly" : "";
         $viewData["isDisplay"] = $this->mode === "DSP";
         $viewData["selected" . $this->rolesest] = "selected";
+        // funciones disponibles y asignadas
+        $allFunciones = \Dao\Funciones\Funciones::obtenerFunciones();
+        // marcar funciones asignadas
+        $assigned = [];
+        if ($this->mode !== "INS") {
+            $asig = DAORoles::obtenerFuncionesPorRol($this->rolescod);
+            foreach ($asig as $a) {
+                $assigned[] = $a["fncod"];
+            }
+        }
+        $funcionesMarked = [];
+        foreach ($allFunciones as $f) {
+            $f["checked"] = in_array($f["fncod"], $assigned) ? "checked" : "";
+            $funcionesMarked[] = $f;
+        }
+        $viewData["funciones"] = $funcionesMarked;
+        $viewData["rolFunciones"] = $assigned;
 
         return $viewData;
+    }
+
+    private function procesarFuncionesPost()
+    {
+        // recibe array fncods[] del formulario
+        $fncods = $_POST["fncods"] ?? [];
+        // eliminar existentes
+        DAORoles::eliminarFuncionesPorRol($this->rolescod);
+        // asignar nuevas
+        if (is_array($fncods) && count($fncods) > 0) {
+            foreach ($fncods as $fn) {
+                DAORoles::asignarFuncionARol($this->rolescod, $fn);
+            }
+        }
     }
 }

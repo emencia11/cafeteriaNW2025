@@ -18,6 +18,12 @@ class Usuario extends Table
         return self::obtenerUnRegistro($sqlstr, ["usercod" => $usercod]);
     }
 
+    public static function obtenerUsuarioPorEmail(string $useremail): array
+    {
+        $sqlstr = "SELECT * FROM usuario WHERE useremail = :useremail;";
+        return self::obtenerUnRegistro($sqlstr, ["useremail" => $useremail]);
+    }
+
     public static function crearUsuario(
         string $useremail,
         string $username,
@@ -99,5 +105,23 @@ class Usuario extends Table
         $delSql = "DELETE FROM usuario WHERE usercod = :usercod;";
         $delParams = ["usercod" => $usercod];
         return self::executeNonQuery($delSql, $delParams);
+    }
+
+    public static function obtenerRolesPorUsuario(int $usercod): array
+    {
+        $sqlstr = "SELECT r.rolescod, r.rolesdsc, ru.roleuserest FROM roles_usuarios ru JOIN roles r ON ru.rolescod = r.rolescod WHERE ru.usercod = :usercod;";
+        return self::obtenerRegistros($sqlstr, ["usercod" => $usercod]);
+    }
+
+    public static function eliminarRolesPorUsuario(int $usercod)
+    {
+        $delSql = "DELETE FROM roles_usuarios WHERE usercod = :usercod;";
+        return self::executeNonQuery($delSql, ["usercod" => $usercod]);
+    }
+
+    public static function asignarRolAUsuario(int $usercod, string $rolescod, string $roleuserest = 'ACT')
+    {
+        $insSql = "INSERT INTO roles_usuarios (usercod, rolescod, roleuserest, roleuserfch, roleuserexp) VALUES (:usercod, :rolescod, :roleuserest, NOW(), NULL);";
+        return self::executeNonQuery($insSql, ["usercod" => $usercod, "rolescod" => $rolescod, "roleuserest" => $roleuserest]);
     }
 }

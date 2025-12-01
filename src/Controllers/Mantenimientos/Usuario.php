@@ -60,6 +60,12 @@ class Usuario extends PublicController
                                     $this->usertipo
                                 );
                                 if ($affectedRows > 0) {
+                                    // obtener id generado a partir del email y procesar roles
+                                    $newUser = DAOUsuario::obtenerUsuarioPorEmail($this->useremail);
+                                    if (isset($newUser["usercod"])) {
+                                        $this->usercod = $newUser["usercod"];
+                                    }
+                                    $this->procesarRolesPost();
                                     Site::redirectToWithMsg(UsuarioList, "Usuario creado satisfactoriamente.");
                                 }
                                 break;
@@ -78,6 +84,7 @@ class Usuario extends PublicController
                                     $this->usertipo
                                 );
                                 if ($affectedRows > 0) {
+                                    $this->procesarRolesPost();
                                     Site::redirectToWithMsg(UsuarioList, "Usuario actualizado satisfactoriamente.");
                                 }
                                 break;
@@ -201,7 +208,39 @@ class Usuario extends PublicController
         $viewData["readonly"] = in_array($this->mode, ["DSP", "DEL"]) ? "readonly" : "";
         $viewData["isDisplay"] = $this->mode === "DSP";
         $viewData["selected" . $this->userest] = "selected";
+        // roles disponibles y asignados
+        $allRoles = \Dao\Roles\Roles::obtenerRoles();
+        $assigned = [];
+        if ($this->mode !== "INS") {
+            $asig = DAOUsuario::obtenerRolesPorUsuario($this->usercod);
+            foreach ($asig as $a) {
+                $assigned[] = $a["rolescod"];
+            }
+        }
+        $rolesMarked = [];
+        foreach ($allRoles as $r) {
+            $r["checked"] = in_array($r["rolescod"], $assigned) ? "checked" : "";
+            $rolesMarked[] = $r;
+        }
+        $viewData["roles"] = $rolesMarked;
+        $viewData["userRoles"] = $assigned;
 
         return $viewData;
+    }
+
+    private function procesarRolesPost()
+    {
+        $roles = $_POST["roles"] ?? [];
+        $usercod = $this->usercod;
+        if ($this->mode === "INS") {
+            // si no viene el id en el formulario, no procesamos aquí
+            if ($usercod === 0) return;
+        }
+        DAOUsuario::eliminarRolesPorUsuario($usercod);
+        if (is_array($roles) && count($roles) > 0) {
+            foreach ($roles as $r) {
+                DAOUsuario::asignarRolAUsuario($usercod, $r);
+            }
+        }
     }
 }
