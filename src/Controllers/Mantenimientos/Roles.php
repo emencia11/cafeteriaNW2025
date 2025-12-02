@@ -15,6 +15,9 @@ class Roles extends PublicController
         $viewData["roles"] = [];
 
         foreach ($tmpRoles as $rol) {
+            // obtener funciones asignadas al rol
+            $funcs = RolesDAO::obtenerFuncionesPorRol($rol["rolescod"]);
+            $rol["funciones"] = is_array($funcs) ? $funcs : [];
             $viewData["roles"][] = $rol;
         }
 

@@ -2,22 +2,22 @@
    Clean, minimalistic, high-contrast UI suitable for a professional cafe admin
 */
 
-:root{
+:root {
   --bg: #ffffff;
   --surface: #f7f7f7;
   --text: #111111;
   --muted: #6c6c6c;
   --accent: #000000;
-  --muted-border: rgba(0,0,0,0.06);
+  --muted-border: rgba(0, 0, 0, 0.06);
 }
 
-body{
+body {
   font-family: 'Roboto', sans-serif;
   background-color: var(--surface);
   color: var(--text);
 }
 
-header{
+header {
   background: var(--bg);
   color: var(--text);
   padding: .6rem 1rem;
@@ -29,45 +29,143 @@ header{
   border-bottom: 1px solid var(--muted-border);
 }
 
-header h1{font-size:1.25rem;margin:0;color:var(--text);font-weight:700}
-header .username{color:var(--muted);font-weight:500}
+header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+  color: var(--text);
+  font-weight: 700
+}
 
-main{padding:1.5rem;max-width:1200px;margin:1rem auto}
-footer{background:var(--accent);color:#fff;padding:.75rem;text-align:center}
+header .username {
+  color: var(--muted);
+  font-weight: 500
+}
 
-.card{box-shadow:0 6px 18px rgba(17,17,17,0.06);border:0;border-radius:.5rem;background:var(--bg)}
+main {
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 1rem auto
+}
 
-.WWList table{width:100%;background:transparent;border-collapse:collapse}
-.WWList table thead th{background:transparent;color:var(--text);padding:.75rem .8rem;border-bottom:2px solid var(--muted-border)}
-.WWList table tbody td{padding:.6rem .8rem;border-bottom:1px solid var(--muted-border)}
-.WWList table tbody tr:nth-child(odd){background:transparent}
+footer {
+  background: var(--accent);
+  color: #fff;
+  padding: .75rem;
+  text-align: center
+}
 
-.badge-role{display:inline-block;padding:.35em .6em;font-size:.75rem;border-radius:.35rem;background:#fff;border:1px solid var(--muted-border);color:var(--text)}
+.card {
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.06);
+  border: 0;
+  border-radius: .5rem;
+  background: var(--bg)
+}
 
-.form-section{background:var(--bg);padding:1rem;border-radius:.5rem;border:1px solid var(--muted-border)}
-.form-actions{display:flex;gap:.5rem;justify-content:flex-end}
+.WWList table {
+  width: 100%;
+  background: transparent;
+  border-collapse: collapse
+}
 
-.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn-primary:hover{background:#222;border-color:#222}
-.btn-secondary{background:#fff;border:1px solid var(--muted-border);color:var(--text)}
+.WWList table thead th {
+  background: transparent;
+  color: var(--text);
+  padding: .75rem .8rem;
+  border-bottom: 2px solid var(--muted-border)
+}
 
-.form-label{font-weight:600;color:var(--muted)}
+.WWList table tbody td {
+  padding: .6rem .8rem;
+  border-bottom: 1px solid var(--muted-border)
+}
+
+.WWList table tbody tr:nth-child(odd) {
+  background: transparent
+}
+
+.badge-role {
+  display: inline-block;
+  padding: .35em .6em;
+  font-size: .75rem;
+  border-radius: .35rem;
+  background: #fff;
+  border: 1px solid var(--muted-border);
+  color: var(--text)
+}
+
+.form-section {
+  background: var(--bg);
+  padding: 1rem;
+  border-radius: .5rem;
+  border: 1px solid var(--muted-border)
+}
+
+.form-actions {
+  display: flex;
+  gap: .5rem;
+  justify-content: flex-end
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff
+}
+
+.btn-primary:hover {
+  background: #222;
+  border-color: #222
+}
+
+.btn-secondary {
+  background: #fff;
+  border: 1px solid var(--muted-border);
+  color: var(--text)
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--muted)
+}
 
 /* Card header style */
-.card .card-header{background:transparent;border-bottom:0}
+.card .card-header {
+  background: transparent;
+  border-bottom: 0
+}
 
 /* Responsive adjustments */
-@media (max-width:767px){
-  main{padding:.8rem;margin:.5rem}
-  .form-actions{flex-direction:column-reverse;align-items:stretch}
+@media (max-width:767px) {
+  main {
+    padding: .8rem;
+    margin: .5rem
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch
+  }
 }
 
 /* helpers for roles/functions list */
-.roles-funciones label{display:block;padding:.25rem 0;margin:0}
+.roles-funciones label {
+  display: block;
+  padding: .25rem 0;
+  margin: 0
+}
 
 
 /* Monochrome variant helpers */
-.mono-bg{background:#fff;color:#000}
-.mono-inverse{background:#000;color:#fff}
-.text-muted-2{color:rgba(0,0,0,0.5)}
+.mono-bg {
+  background: #fff;
+  color: #000
+}
 
+.mono-inverse {
+  background: #000;
+  color: #fff
+}
+
+.text-muted-2 {
+  color: rgba(0, 0, 0, 0.5)
+}

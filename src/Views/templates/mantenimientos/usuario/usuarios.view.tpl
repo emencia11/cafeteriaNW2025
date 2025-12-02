@@ -26,16 +26,19 @@
                             <td class="align-middle">{{useremail}}</td>
                             <td class="align-middle">{{username}}</td>
                             <td class="align-middle">
-                                {{if userRoles}}
+                                {{if roles}}
                                     {{foreach roles}}
                                         <span class="badge-role">{{rolesdsc}}</span>
                                     {{endfor roles}}
-                                {{else}}
-                                    -
-                                {{endif userRoles}}
+                                {{endif roles}}
+                                {{ifnot roles}}-    
+                                {{endifnot roles}}
                             </td>
-                            <td class="align-middle">{{userest}}</td>
-                            <td class="align-middle">{{usertipo}}</td>
+                            <td class="align-middle"><span class="badge-role">{{userest}}</td>
+                            <td class="align-middle"><span class="badge-role">
+                                {{if usertipoLabel}}{{usertipoLabel}}{{endif usertipoLabel}}
+                                {{ifnot usertipoLabel}}-{{endifnot usertipoLabel}}
+                            </td>
                             <td class="align-middle text-end">
                                 <a class="btn btn-sm btn-outline-secondary" href="index.php?page=Mantenimientos-Usuario&mode=UPD&id={{usercod}}">Editar</a>
                                 <a class="btn btn-sm btn-outline-danger" data-confirm="true" data-entity="el usuario {{username}}" href="index.php?page=Mantenimientos-Usuario&mode=DEL&id={{usercod}}">Eliminar</a>

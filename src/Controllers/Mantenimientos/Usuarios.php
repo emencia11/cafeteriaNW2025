@@ -23,6 +23,14 @@ class Usuarios extends PublicController
                 $usuarioNormalizado["roles"][] = $r;
             }
 
+            $tipoMap = [
+                "CLI" => "Cliente",
+                "CON" => "Consultor",
+                "NOR" => "Normal",
+                "ADM" => "Administrador"
+            ];
+            $usuarioNormalizado["usertipoLabel"] = isset($tipoMap[$usuario["usertipo"]]) ? $tipoMap[$usuario["usertipo"]] : $usuario["usertipo"];
+
             $viewData["usuarios"][] = $usuarioNormalizado;
         }
 

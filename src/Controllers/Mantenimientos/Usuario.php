@@ -121,17 +121,17 @@ class Usuario extends PublicController
                 if (count($tmpUsuario) === 0) {
                     throw new Exception("No se encontró el registro");
                 }
-                $this->usercod = $tmpUsuario["usercod"];
-                $this->useremail = $tmpUsuario["useremail"];
-                $this->username = $tmpUsuario["username"];
-                $this->userpswd = $tmpUsuario["userpswd"];
-                $this->userfching = $tmpUsuario["userfching"];
-                $this->userpswdest = $tmpUsuario["userpswdest"];
-                $this->userpswdexp = $tmpUsuario["userpswdexp"];
-                $this->userest = $tmpUsuario["userest"];
-                $this->useractcod = $tmpUsuario["useractcod"];
-                $this->userpswdchg = $tmpUsuario["userpswdchg"];
-                $this->usertipo = $tmpUsuario["usertipo"];
+                $this->usercod = intval($tmpUsuario["usercod"] ?? 0);
+                $this->useremail = $tmpUsuario["useremail"] ?? '';
+                $this->username = $tmpUsuario["username"] ?? '';
+                $this->userpswd = $tmpUsuario["userpswd"] ?? '';
+                $this->userfching = $tmpUsuario["userfching"] ?? '';
+                $this->userpswdest = $tmpUsuario["userpswdest"] ?? '';
+                $this->userpswdexp = $tmpUsuario["userpswdexp"] ?? '';
+                $this->userest = $tmpUsuario["userest"] ?? '';
+                $this->useractcod = $tmpUsuario["useractcod"] ?? '';
+                $this->userpswdchg = $tmpUsuario["userpswdchg"] ?? '';
+                $this->usertipo = $tmpUsuario["usertipo"] ?? '';
             }
         } else {
             throw new Exception("Valor de Mode no es válido");
@@ -158,14 +158,24 @@ class Usuario extends PublicController
             if ($dt !== false) {
                 $this->userfching = $dt->format('Y-m-d H:i:s');
             } else {
-                // fallback: accept already formatted DB datetime
                 $this->userfching = $rawUserFching;
             }
         } else {
             $this->userfching = '';
         }
         $this->userpswdest = $_POST["userpswdest"] ?? '';
-        $this->userpswdexp = $_POST["userpswdexp"] ?? '';
+        // userpswdexp expected from HTML5 datetime-local (e.g. 2025-12-01T14:30)
+        $rawUserPswdExp = $_POST["userpswdexp"] ?? '';
+        if (!empty($rawUserPswdExp)) {
+            $dt2 = \DateTime::createFromFormat('Y-m-d\\TH:i', $rawUserPswdExp);
+            if ($dt2 !== false) {
+                $this->userpswdexp = $dt2->format('Y-m-d H:i:s');
+            } else {
+                $this->userpswdexp = $rawUserPswdExp;
+            }
+        } else {
+            $this->userpswdexp = '';
+        }
         $this->userest = $_POST["userest"] ?? '';
         $this->useractcod = $_POST["useractcod"] ?? '';
         $this->userpswdchg = $_POST["userpswdchg"] ?? '';
@@ -220,6 +230,22 @@ class Usuario extends PublicController
         $viewData["userpswdchg"] = $this->userpswdchg;
         $viewData["usertipo"] = $this->usertipo;
 
+        $tipoMap = [
+            "CLI" => "Cliente",
+            "CON" => "Consultor",
+            "NOR" => "Normal",
+            "ADM" => "Administrador"
+        ];
+        $tipoOptions = [];
+        foreach ($tipoMap as $code => $label) {
+            $tipoOptions[] = [
+                "code" => $code,
+                "label" => $label,
+                "selected" => ($this->usertipo === $code) ? "selected" : ""
+            ];
+        }
+        $viewData["usertipoOptions"] = $tipoOptions;
+
         $this->generarTokenDeValidacion();
         $viewData["token"] = $this->validationToken;
 
@@ -230,7 +256,6 @@ class Usuario extends PublicController
         $viewData["readonly"] = in_array($this->mode, ["DSP", "DEL"]) ? "readonly" : "";
         $viewData["isDisplay"] = $this->mode === "DSP";
         $viewData["selected" . $this->userest] = "selected";
-        // roles disponibles y asignados
         $allRoles = \Dao\Roles\Roles::obtenerRoles();
         $assigned = [];
         if ($this->mode !== "INS") {
@@ -255,7 +280,6 @@ class Usuario extends PublicController
         $roles = $_POST["roles"] ?? [];
         $usercod = $this->usercod;
         if ($this->mode === "INS") {
-            // si no viene el id en el formulario, no procesamos aquí
             if ($usercod === 0) return;
         }
         DAOUsuario::eliminarRolesPorUsuario($usercod);

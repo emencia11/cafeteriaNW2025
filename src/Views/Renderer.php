@@ -138,11 +138,14 @@ class Renderer
                 if ($withIsOpen) {
                     $withIsOpen = false;
                     if (strpos($currentContext, "~") !== false) {
-                        $withContext = $root[str_replace("~", "", $currentContext)];
+                        $key = str_replace("~", "", $currentContext);
+                        $withContext = isset($root[$key]) ? $root[$key] : array();
                     } elseif (strpos($currentContext, "&") !== false) {
-                        $withContext = $parent[str_replace("&", "", $currentContext)];
+                        $key = str_replace("&", "", $currentContext);
+                        $withContext = isset($parent[$key]) ? $parent[$key] : array();
                     } else {
-                        $withContext = $context[str_replace("&", "", $currentContext)];
+                        $key = str_replace("&", "", $currentContext);
+                        $withContext = isset($context[$key]) ? $context[$key] : array();
                     }
                     $renderedHTML .=
                         self::_renderTemplate(
@@ -161,27 +164,31 @@ class Renderer
                 if ($foreachIsOpen) {
                     $foreachIsOpen = false;
                     if (strpos($currentContext, "~") !== false) {
-                        $currentContext = str_replace("~", "", $currentContext);
-                        foreach ($root[$currentContext] as $forcontext) {
-                            $renderedHTML .= self::_renderTemplate(
-                                $innerBlock,
-                                $forcontext,
-                                $context,
-                                $root
-                            );
+                        $tmpContext = str_replace("~", "", $currentContext);
+                        if (isset($root[$tmpContext]) && is_array($root[$tmpContext])) {
+                            foreach ($root[$tmpContext] as $forcontext) {
+                                $renderedHTML .= self::_renderTemplate(
+                                    $innerBlock,
+                                    $forcontext,
+                                    $context,
+                                    $root
+                                );
+                            }
                         }
                     } elseif (strpos($currentContext, "&") !== false) {
-                        $currentContext = str_replace("&", "", $currentContext);
-                        foreach ($parent[$currentContext] as $forcontext) {
-                            $renderedHTML .= self::_renderTemplate(
-                                $innerBlock,
-                                $forcontext,
-                                $context,
-                                $root
-                            );
+                        $tmpContext = str_replace("&", "", $currentContext);
+                        if (isset($parent[$tmpContext]) && is_array($parent[$tmpContext])) {
+                            foreach ($parent[$tmpContext] as $forcontext) {
+                                $renderedHTML .= self::_renderTemplate(
+                                    $innerBlock,
+                                    $forcontext,
+                                    $context,
+                                    $root
+                                );
+                            }
                         }
                     } else {
-                        if (isset($context[$currentContext])) {
+                        if (isset($context[$currentContext]) && is_array($context[$currentContext])) {
                             foreach ($context[$currentContext] as $forcontext) {
                                 $renderedHTML .= self::_renderTemplate(
                                     $innerBlock,

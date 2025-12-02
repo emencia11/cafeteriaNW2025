@@ -32,6 +32,9 @@
             <div class="col-md-4">
                 <label for="userpswd" class="form-label">Contraseña</label>
                 <input type="password" class="form-control" name="userpswd" id="userpswd" value="" {{readonly}} placeholder="Dejar vacío para mantener" />
+                {{if usercod}}
+                    <div class="form-text text-muted">Dejar vacío para mantener la contraseña actual.</div>
+                {{endif usercod}}
             </div>
             <div class="col-md-4">
                 <label for="userfching" class="form-label">Fecha de Ingreso</label>
@@ -56,7 +59,19 @@
                     <input type="text" class="form-control" name="userest" id="userest" value="{{userest}}" {{readonly}} />
                 {{endif readonly}}
             </div>
-
+            <div class="col-md-4">
+                <label for="usertipo" class="form-label">Tipo</label>
+                {{ifnot readonly}}
+                    <select class="form-select" name="usertipo" id="usertipo">
+                        {{foreach usertipoOptions}}
+                            <option value="{{code}}" {{selected}}>{{label}}</option>
+                        {{endfor usertipoOptions}}
+                    </select>
+                {{endifnot readonly}}
+                {{if readonly}}
+                    <input type="text" class="form-control" name="usertipo" id="usertipo" value="{{usertipo}}" {{readonly}} />
+                {{endif readonly}}
+            </div>
             <div class="col-12">
                 <label class="form-label">Roles</label>
                 <div class="border rounded p-2 bg-light">
