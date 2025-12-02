@@ -48,6 +48,8 @@
   {{foreach EndScripts}}
     <script src="{{~BASE_DIR}}/{{this}}"></script>
   {{endfor EndScripts}}
+  <!-- App JS (site-wide) -->
+  <script src="{{BASE_DIR}}/public/js/app.js"></script>
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-VkD0e8Yf4h2q0Kk1sA6y3uVqG4l0Qf5p7L9q2b1R3s4t6u7v8w9x0y1z2a3b4c5d" crossorigin="anonymous"></script>
 </body>

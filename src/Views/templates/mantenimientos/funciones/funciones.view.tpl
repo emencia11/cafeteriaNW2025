@@ -21,7 +21,7 @@
                 <td>{{fntyp}}</td>
                 <td>
                     <a href="index.php?page=Mantenimientos-Funcion&mode=UPD&id={{fncod}}">Editar</a>&nbsp;
-                    <a href="index.php?page=Mantenimientos-Funcion&mode=DEL&id={{fncod}}">Eliminar</a>&nbsp;
+                    <a data-confirm="true" data-entity="la función {{fndsc}}" href="index.php?page=Mantenimientos-Funcion&mode=DEL&id={{fncod}}">Eliminar</a>&nbsp;
                     <a href="index.php?page=Mantenimientos-Funcion&mode=DSP&id={{fncod}}">Ver</a>
                 </td>
             </tr>

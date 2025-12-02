@@ -24,7 +24,7 @@
                             <td class="align-middle"><span class="badge-role">{{rolesest}}</span></td>
                             <td class="align-middle text-end">
                                 <a class="btn btn-sm btn-outline-secondary" href="index.php?page=Mantenimientos-Rol&mode=UPD&id={{rolescod}}">Editar</a>
-                                <a class="btn btn-sm btn-outline-danger" href="index.php?page=Mantenimientos-Rol&mode=DEL&id={{rolescod}}">Eliminar</a>
+                                <a class="btn btn-sm btn-outline-danger" data-confirm="true" data-entity="el rol {{rolesdsc}}" href="index.php?page=Mantenimientos-Rol&mode=DEL&id={{rolescod}}">Eliminar</a>
                                 <a class="btn btn-sm btn-outline-info" href="index.php?page=Mantenimientos-Rol&mode=DSP&id={{rolescod}}">Ver</a>
                             </td>
                         </tr>

@@ -1,77 +1,87 @@
-<section class="py-4 px-4 depth-2">
-    <h2>{{modeDsc}}</h2>
-</section>
+<section class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">{{modeDsc}}</h2>
+    </div>
 
-{{if hasErrores}}
-    <ul class="error">
-    {{foreach errores}}
-        <li>{{this}}</li>
-    {{endfor errores}}
-    </ul>
-{{endif hasErrores}}
+    {{if hasErrores}}
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                {{foreach errores}}
+                    <li>{{this}}</li>
+                {{endfor errores}}
+            </ul>
+        </div>
+    {{endif hasErrores}}
 
-<form action="index.php?page=Mantenimientos-Usuario&mode={{mode}}&id={{usercod}}" method="POST">
-    <input type="hidden" name="vlt" value="{{token}}" />
-    <section class="WWForm">
-        <div>
-            <label for="usercod">Código</label>
-            <input type="text" name="usercod" id="usercod" value="{{usercod}}" {{idReadonly}} />
-        </div>
-        <div>
-            <label for="useremail">Correo Electrónico</label>
-            <input type="email" name="useremail" id="useremail" value="{{useremail}}" {{readonly}} />
-        </div>
-        <div>
-            <label for="username">Nombre de Usuario</label>
-            <input type="text" name="username" id="username" value="{{username}}" {{readonly}} />
-        </div>
-        <div>
-            <label for="userpswd">Contraseña</label>
-            <input type="password" name="userpswd" id="userpswd" value="{{userpswd}}" {{readonly}} />
-        </div>
-        <div>
-            <label for="userfching">Fecha de Ingreso</label>
-            {{ifnot readonly}}
-                <input type="datetime-local" name="userfching" id="userfching" value="{{userfching}}" />
-            {{endifnot readonly}}
-            {{if readonly}}
-                <input type="text" name="userfching" id="userfching" value="{{userfching}}" {{readonly}} />
-            {{endif readonly}}
-        </div>
-        <div>
-            <label for="userest">Estado</label>
-            {{ifnot readonly}}
-                <select name="userest" id="userest">
-                    <option value="ACT" {{selectedACT}}>Activo</option>
-                    <option value="INA" {{selectedINA}}>Inactivo</option>
-                    <option value="BLQ" {{selectedBLQ}}>Bloqueado</option>
-                </select>
-            {{endifnot readonly}}
-            {{if readonly}}
-                <input type="text" name="userest" id="userest" value="{{userest}}" {{readonly}} />
-            {{endif readonly}}
-        </div>
+    <form class="form-section" action="index.php?page=Mantenimientos-Usuario&mode={{mode}}&id={{usercod}}" method="POST">
+        <input type="hidden" name="vlt" value="{{token}}" />
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="usercod" class="form-label">Código</label>
+                <input type="text" class="form-control" name="usercod" id="usercod" value="{{usercod}}" {{idReadonly}} />
+            </div>
+            <div class="col-md-5">
+                <label for="useremail" class="form-label">Correo Electrónico</label>
+                <input type="email" class="form-control" name="useremail" id="useremail" value="{{useremail}}" {{readonly}} />
+            </div>
+            <div class="col-md-4">
+                <label for="username" class="form-label">Nombre</label>
+                <input type="text" class="form-control" name="username" id="username" value="{{username}}" {{readonly}} />
+            </div>
 
-        <div>
-            <label>Roles</label>
-            <div>
-                {{foreach roles}}
-                    <div>
-                        <input type="checkbox" name="roles[]" id="role_{{rolescod}}" value="{{rolescod}}" {{checked}} {{readonly}} />
-                        <label for="role_{{rolescod}}">{{rolesdsc}} ({{rolescod}})</label>
+            <div class="col-md-4">
+                <label for="userpswd" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" name="userpswd" id="userpswd" value="" {{readonly}} placeholder="Dejar vacío para mantener" />
+            </div>
+            <div class="col-md-4">
+                <label for="userfching" class="form-label">Fecha de Ingreso</label>
+                {{ifnot readonly}}
+                    <input type="datetime-local" class="form-control" name="userfching" id="userfching" value="{{userfching}}" />
+                {{endifnot readonly}}
+                {{if readonly}}
+                    <input type="text" class="form-control" name="userfching" id="userfching" value="{{userfching}}" {{readonly}} />
+                {{endif readonly}}
+            </div>
+
+            <div class="col-md-4">
+                <label for="userest" class="form-label">Estado</label>
+                {{ifnot readonly}}
+                    <select class="form-select" name="userest" id="userest">
+                        <option value="ACT" {{selectedACT}}>Activo</option>
+                        <option value="INA" {{selectedINA}}>Inactivo</option>
+                        <option value="BLQ" {{selectedBLQ}}>Bloqueado</option>
+                    </select>
+                {{endifnot readonly}}
+                {{if readonly}}
+                    <input type="text" class="form-control" name="userest" id="userest" value="{{userest}}" {{readonly}} />
+                {{endif readonly}}
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Roles</label>
+                <div class="border rounded p-2 bg-light">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-2">
+                        {{foreach roles}}
+                            <div class="col">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="roles[]" id="role_{{rolescod}}" value="{{rolescod}}" {{checked}} {{readonly}} />
+                                    <label class="form-check-label" for="role_{{rolescod}}">{{rolesdsc}} <small class="text-muted">({{rolescod}})</small></label>
+                                </div>
+                            </div>
+                        {{endfor roles}}
                     </div>
-                {{endfor roles}}
+                </div>
+            </div>
+
+            <div class="col-12 form-actions">
+                <button id="btnCancelar" class="btn btn-secondary">Cancelar</button>
+                {{ifnot isDisplay}}
+                    <button id="btnConfirmar" type="submit" class="btn btn-primary">Confirmar</button>
+                {{endifnot isDisplay}}
             </div>
         </div>
-
-        <div>
-            <a id="btnCancelar">Cancelar</a>
-            {{ifnot isDisplay}}
-                <button id="btnConfirmar" type="submit">Confirmar</button>
-            {{endifnot isDisplay}}
-        </div>
-    </section>
-</form>
+    </form>
+</section>
 
 <script>
     document.addEventListener("DOMContentLoaded", () => {
