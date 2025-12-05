@@ -6,49 +6,84 @@ use Dao\Table; // Necesario para la conexión y métodos base (ej: obtenerRegist
 
 class Products extends Table
 {
-    /**
-     * Obtiene los productos destacados desde la DB.
-     * Utiliza la tabla highlights.
-     */
-    public static function getFeaturedProducts()
+    /*
+    * Obteniendo todos los productos: 
+    */
+
+    public static function getAllProducts()
     {
-        $sqlstr = "SELECT p.productId, p.productName, p.productDescription, p.productPrice, p.productImgUrl, p.productStatus 
-                   FROM products p 
-                   INNER JOIN highlights h ON p.productId = h.productId 
-                   WHERE h.highlightStart <= NOW() AND h.highlightEnd >= NOW()";
-        $params = [];
-        // Se asume que self::obtenerRegistros() es provisto por la clase Table
-        $registros = self::obtenerRegistros($sqlstr, $params);
-        return $registros;
+        $sqlstr = "
+                SELECT
+                    p.*,
+                    m.nombre_marca
+                FROM productos p
+                INNER JOIN marcas m
+                    ON p.id_marca = m.id_marca;
+            ";        
+        return self::obtenerRegistros($sqlstr, []);
     }
 
-    /**
-     * Obtiene los productos más nuevos (por ID descendente).
-     */
-    public static function getNewProducts()
+    /**obtener solo los activos */
+
+    public static function ObtenerActivos()
     {
-        $sqlstr = "SELECT p.productId, p.productName, p.productDescription, p.productPrice, p.productImgUrl, p.productStatus 
-                   FROM products p 
-                   WHERE p.productStatus = 'ACT' 
-                   ORDER BY p.productId DESC 
-                   LIMIT 3";
-        $params = [];
-        $registros = self::obtenerRegistros($sqlstr, $params);
-        return $registros;
+        $sqlstr = "SELECT * FROM productos WHERE estado_producto = 1;";
+        return self::ObtenerRegistros($sqlstr, []);
     }
 
-    /**
-     * Obtiene las ofertas del día desde la DB.
-     * Utiliza la tabla sales y sobrescribe el productPrice con salePrice.
-     */
-    public static function getDailyDeals()
+    public static function obtenerPorId($id_producto)
     {
-        $sqlstr = "SELECT p.productId, p.productName, p.productDescription, s.salePrice as productPrice, p.productImgUrl, p.productStatus 
-                   FROM products p 
-                   INNER JOIN sales s ON p.productId = s.productId 
-                   WHERE s.saleStart <= NOW() AND s.saleEnd >= NOW()";
-        $params = [];
-        $registros = self::obtenerRegistros($sqlstr, $params);
-        return $registros;
+        $sqlstr = "SELECT * FROM productos WHERE id_producto = :id_producto;";
+        $params = [
+            "id_producto" => $id_producto
+        ];
+        return self::obtenerUnRegistro($sqlstr, $params);
     }
+    public static function obtenerMarcas()
+{
+    $sqlstr = "SELECT id_marca, nombre_marca FROM marcas;";
+    return self::obtenerRegistros($sqlstr, []);
+}
+
+
+    public static function crearProducto($nombre_producto, $descripcion_producto, $imagen_producto, $marca_producto, $cantidad_producto, $categoria_producto, $precio_producto)
+    {
+        $sqlstr = "INSERT INTO productos (nombre_producto, descripcion_producto, imagen_producto, id_marca, cantidad_producto, categoria_producto, precio_producto) VALUES (:nombre_producto, :descripcion_producto, :imagen_producto, :id_marca, :cantidad_producto, :categoria_producto, :precio_producto);";
+        $params = [
+            "nombre_producto" => $nombre_producto,
+            "descripcion_producto" => $descripcion_producto,
+            "imagen_producto" => $imagen_producto,
+            "id_marca" => $marca_producto,
+            "cantidad_producto" => $cantidad_producto,
+            "categoria_producto" => $categoria_producto,
+            "precio_producto" => $precio_producto
+        ];
+        return self::executeNonQuery($sqlstr, $params);
+    }
+
+    public static function actualizarProducto($id_producto, $nombre_producto, $descripcion_producto, $imagen_producto, $marca_producto, $cantidad_producto, $categoria_producto, $precio_producto)
+    {
+        $sqlstr = "UPDATE productos SET nombre_producto = :nombre_producto, descripcion_producto = :descripcion_producto, imagen_producto = :imagen_producto, id_marca = :id_marca, cantidad_producto = :cantidad_producto, categoria_producto = :categoria_producto, precio_producto = :precio_producto WHERE id_producto = :id_producto;";
+        $params = [
+            "id_producto" => $id_producto,
+            "nombre_producto" => $nombre_producto,
+            "descripcion_producto" => $descripcion_producto,
+            "imagen_producto" => $imagen_producto,
+            "id_marca" => $marca_producto,
+            "cantidad_producto" => $cantidad_producto,
+            "categoria_producto" => $categoria_producto,
+            "precio_producto" => $precio_producto
+        ];
+        return self::executeNonQuery($sqlstr, $params);
+    }
+
+    public static function eliminarProducto($id_producto)
+    {
+        $sqlstr = "DELETE FROM productos WHERE id_producto = :id_producto;";
+        $params = [
+            "id_producto" => $id_producto
+        ];
+        return self::executeNonQuery($sqlstr, $params);
+    }
+
 }
