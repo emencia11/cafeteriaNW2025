@@ -94,8 +94,8 @@ class Cliente extends PublicController
                                 break;
                         }
                     } catch (Exception $err) {
-                        error_log($err, 0);
-                        $this->errores[] = $err;
+                        error_log($err);
+                        $this->errores[] = $err->getMessage();
                     }
                 }
             }

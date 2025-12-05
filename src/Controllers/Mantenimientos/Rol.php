@@ -149,6 +149,10 @@ class Rol extends PublicController
 
         // funciones disponibles y asignadas
         $allFunciones = FuncionesDAO::obtenerFunciones();
+        // Keep only active functions for assignable list
+        $allFunciones = array_filter($allFunciones, function($f) {
+            return isset($f['fnest']) && $f['fnest'] === 'ACT';
+        });
         $assigned = [];
         if ($this->mode !== "INS") {
             $asig = RolesDAO::obtenerFuncionesPorRol($this->rolescod);

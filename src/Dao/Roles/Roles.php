@@ -42,6 +42,16 @@ class Roles extends Table
         string $rolesdsc,
         string $rolesest
     ) {
+        // If attempting to inactivate or block a role, ensure no active users are assigned
+        if ($rolesest !== 'ACT') {
+            $checkSql = "SELECT COUNT(*) as cnt FROM roles_usuarios WHERE rolescod = :rolescod AND roleuserest = 'ACT';";
+            $res = self::obtenerUnRegistro($checkSql, ["rolescod" => $rolescod]);
+            $cnt = isset($res['cnt']) ? intval($res['cnt']) : 0;
+            if ($cnt > 0) {
+                throw new \Exception("No puede inactivar/bloquear el rol porque está asignado a usuarios activos ({$cnt}).");
+            }
+        }
+
         $updSql = "UPDATE roles SET 
                    rolesdsc = :rolesdsc,
                    rolesest = :rolesest
@@ -58,13 +68,36 @@ class Roles extends Table
 
     public static function eliminarRol(string $rolescod)
     {
+        // Check for existing user assignments that would block deletion
+        $checkSql = "SELECT ru.usercod, u.useremail, u.username, ru.roleuserest
+                     FROM roles_usuarios ru
+                     LEFT JOIN usuario u ON ru.usercod = u.usercod
+                     WHERE ru.rolescod = :rolescod";
+        $deps = self::obtenerRegistros($checkSql, ["rolescod" => $rolescod]);
+        if (is_array($deps) && count($deps) > 0) {
+            $parts = array_map(function ($d) {
+                $code = $d['usercod'] ?? '(sin id)';
+                $name = $d['username'] ?? '';
+                $st = $d['roleuserest'] ?? '';
+                return trim("{$code} ({$name}) [estado: {$st}]");
+            }, $deps);
+            $msg = "No puede eliminar el rol porque está asignado a usuarios: " . implode(", ", $parts);
+            throw new \Exception($msg);
+        }
+
         $delSql = "DELETE FROM roles WHERE rolescod = :rolescod;";
         return self::executeNonQuery($delSql, ["rolescod" => $rolescod]);
     }
 
     public static function obtenerFuncionesPorRol(string $rolescod): array
     {
-        $sqlstr = "SELECT f.fncod, f.fndsc, fr.fnrolest, fr.fnexp FROM funciones_roles fr JOIN funciones f ON fr.fncod = f.fncod WHERE fr.rolescod = :rolescod;";
+        // Only return functions that are active and whose relation is active
+        $sqlstr = "SELECT f.fncod, f.fndsc, fr.fnrolest, fr.fnexp
+                   FROM funciones_roles fr
+                   JOIN funciones f ON fr.fncod = f.fncod
+                   WHERE fr.rolescod = :rolescod
+                     AND f.fnest = 'ACT'
+                     AND fr.fnrolest = 'ACT';";
         return self::obtenerRegistros($sqlstr, ["rolescod" => $rolescod]);
     }
 

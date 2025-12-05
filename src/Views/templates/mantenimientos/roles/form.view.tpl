@@ -4,11 +4,13 @@
     </section>
 
     {{if hasErrores}}
-        <ul class="error">
+        <div class="alert alert-danger">
+            <ul class="mb-0"></ul>
         {{foreach errores}}
             <li>{{this}}</li>
         {{endfor errores}}
-        </ul>
+            </ul>
+        </div>
     {{endif hasErrores}}
 
         <form class="form-section" action="index.php?page=Mantenimientos-Rol&mode={{mode}}&id={{rolescod}}" method="POST">
@@ -61,7 +63,7 @@
             </div>
 
             <div class="form-actions">
-                <button id="btnCancelar" class="btn btn-secondary">Cancelar</button>
+                <a href="index.php?page=Mantenimientos-Roles" data-back="index.php?page=Mantenimientos-Roles" id="btnCancelar" class="btn btn-secondary">Cancelar</a>
                 {{ifnot isDisplay}}
                     <button id="btnConfirmar" type="submit" class="btn btn-primary">Confirmar</button>
                 {{endifnot isDisplay}}

@@ -89,7 +89,7 @@
             </div>
 
             <div class="col-12 form-actions">
-                <button id="btnCancelar" class="btn btn-secondary">Cancelar</button>
+                <a href="index.php?page=Mantenimientos-Usuarios" data-back="index.php?page=Mantenimientos-Usuarios" id="btnCancelar" class="btn btn-secondary">Cancelar</a>
                 {{ifnot isDisplay}}
                     <button id="btnConfirmar" type="submit" class="btn btn-primary">Confirmar</button>
                 {{endifnot isDisplay}}
