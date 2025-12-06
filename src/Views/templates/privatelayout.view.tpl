@@ -31,16 +31,27 @@
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item"><a class="nav-link" href="index.php?page={{PRIVATE_DEFAULT_CONTROLLER}}">Inicio</a></li>
             {{foreach NAVIGATION}}
-              <li class="nav-item"><a class="nav-link" href="{{nav_url}}">{{nav_label}}</a></li>
+              {{if submenu}}
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" href="{{nav_url}}" id="navDropdown{{~id}}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{nav_label}}</a>
+                  <ul class="dropdown-menu" aria-labelledby="navDropdown{{~id}}">
+                    {{foreach submenu}}
+                      <li><a class="dropdown-item" href="{{nav_url}}">{{nav_label}}</a></li>
+                    {{endfor submenu}}
+                  </ul>
+                </li>
+              {{else}}
+              {{endif submenu}}
             {{endfor NAVIGATION}}
           </ul>
           <ul class="navbar-nav ms-auto">
-            {{with login}}
+            {{if login}}
               <li class="nav-item d-flex align-items-center me-2"><span class="text-muted">{{userName}}</span></li>
-              <li class="nav-item"><a class="nav-link" href="index.php?page=sec_logout"><i class="fas fa-sign-out-alt"></i>&nbsp;Salir</a></li>
-            {{else}}
+              <li class="nav-item"><a class="nav-link" href="index.php?page=Sec_Logout"><i class="fas fa-sign-out-alt"></i>&nbsp;Salir</a></li>
+            {{endif login}}
+            {{ifnot login}}
               <li class="nav-item"><a class="nav-link" href="index.php?page=Sec_Login">Ingresar</a></li>
-            {{endwith login}}
+            {{endifnot login}}
           </ul>
         </div>
       </div>

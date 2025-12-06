@@ -2,7 +2,7 @@
 
 namespace Controllers\Mantenimientos;
 
-use Controllers\PublicController;
+use Controllers\AdminController;
 use Utilities\Site;
 use Utilities\Validators;
 use Views\Renderer;
@@ -12,7 +12,7 @@ use Exception;
 const UsuarioList = "index.php?page=Mantenimientos-Usuarios";
 const UsuarioView = "mantenimientos/usuario/form";
 
-class Usuario extends PublicController
+class Usuario extends AdminController
 {
     private $modes = [
         "INS" => "Nuevo Usuario",

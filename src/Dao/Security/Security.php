@@ -93,6 +93,14 @@ class Security extends \Dao\Table
         return self::obtenerUnRegistro($sqlstr, $params);
     }
 
+    static public function getUsuarioByUsername($username)
+    {
+        $sqlstr = "SELECT * from `usuario` where `username` = :username ;";
+        $params = array("username"=>$username);
+
+        return self::obtenerUnRegistro($sqlstr, $params);
+    }
+
     static private function _saltPassword($password)
     {
         return hash_hmac(

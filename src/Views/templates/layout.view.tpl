@@ -52,19 +52,22 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNavbar">
+          {{if login}}
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item"><a class="nav-link" href="index.php?page={{PUBLIC_DEFAULT_CONTROLLER}}">Inicio</a></li>
-            <li class="nav-item"><a class="nav-link" href="index.php?page=Mantenimientos-Roles">Roles</a></li>
-            <li class="nav-item"><a class="nav-link" href="index.php?page=Mantenimientos-Usuarios">Usuarios</a></li>
-            <li class="nav-item"><a class="nav-link" href="index.php?page=Mantenimientos-Funciones">Funciones</a></li>
+            {{foreach PUBLIC_NAVIGATION}}
+              <li class="nav-item"><a class="nav-link" href="{{nav_url}}">{{nav_label}}</a></li>
+            {{endfor PUBLIC_NAVIGATION}}
           </ul>
+          {{endif login}}
           <ul class="navbar-nav ms-auto">
-            {{with login}}
+            {{if login}}
               <li class="nav-item d-flex align-items-center me-2"><span class="text-muted">{{userName}}</span></li>
-              <li class="nav-item"><a class="nav-link" href="index.php?page=sec_logout"><i class="fas fa-sign-out-alt"></i>&nbsp;Salir</a></li>
-            {{else}}
+              <li class="nav-item"><a class="nav-link" href="index.php?page=Sec_Logout"><i class="fas fa-sign-out-alt"></i>&nbsp;Salir</a></li>
+            {{endif login}}
+            {{ifnot login}}
               <li class="nav-item"><a class="nav-link" href="index.php?page=Sec_Login">Ingresar</a></li>
-            {{endwith login}}
+            {{endifnot login}}
           </ul>
         </div>
       </div>

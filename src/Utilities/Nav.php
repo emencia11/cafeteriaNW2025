@@ -15,16 +15,34 @@ class Nav
     }
     public static function setNavContext()
     {
+        // Force rebuild if user is not logged in to prevent stale cached menu
+        if (!Security::isLogged()) {
+            self::invalidateNavData();
+        }
         $tmpNAVIGATION = Context::getContextByKey("NAVIGATION");
         if ($tmpNAVIGATION === "") {
             $tmpNAVIGATION = [];
             $userID = Security::getUserId();
-            $navigationData = self::getNavFromJson()["private"];
+            $user = Security::getUser();
+            $userTipo = isset($user['usertipo']) ? $user['usertipo'] : '';
+            $navJson = self::getNavFromJson();
+            
+            // Add private navigation entries
+            $navigationData = $navJson["private"] ?? [];
             foreach ($navigationData as $navEntry) {
                 if (Security::isAuthorized($userID, $navEntry["id"], 'MNU')) {
                     $tmpNAVIGATION[] = $navEntry;
                 }
             }
+            
+            // Add admin navigation if user is ADM
+            if ($userTipo === 'ADM' && isset($navJson["admin"])) {
+                $adminData = $navJson["admin"];
+                foreach ($adminData as $adminEntry) {
+                    $tmpNAVIGATION[] = $adminEntry;
+                }
+            }
+            
             $saveToSession = intval(Context::getContextByKey("DEVELOPMENT")) !== 1;
             Context::setContext("NAVIGATION", $tmpNAVIGATION, $saveToSession);
         }

@@ -1,22 +1,24 @@
 <?php
+
 namespace Controllers\Sec;
+
 class Login extends \Controllers\PublicController
 {
-    private $txtEmail = "";
+    private $txtUser = "";
     private $txtPswd = "";
-    private $errorEmail = "";
+    private $errorUser = "";
     private $errorPswd = "";
     private $generalError = "";
     private $hasError = false;
 
-    public function run() :void
+    public function run(): void
     {
         if ($this->isPostBack()) {
-            $this->txtEmail = $_POST["txtEmail"];
-            $this->txtPswd = $_POST["txtPswd"];
+            $this->txtUser = isset($_POST["txtUser"]) ? trim($_POST["txtUser"]) : '';
+            $this->txtPswd = isset($_POST["txtPswd"]) ? $_POST["txtPswd"] : '';
 
-            if (!\Utilities\Validators::IsValidEmail($this->txtEmail)) {
-                $this->errorEmail = "¡Correo no tiene el formato adecuado!";
+            if (\Utilities\Validators::IsEmpty($this->txtUser)) {
+                $this->errorUser = "¡Debe ingresar su usuario!";
                 $this->hasError = true;
             }
             if (\Utilities\Validators::IsEmpty($this->txtPswd)) {
@@ -24,15 +26,20 @@ class Login extends \Controllers\PublicController
                 $this->hasError = true;
             }
             if (! $this->hasError) {
-                if ($dbUser = \Dao\Security\Security::getUsuarioByEmail($this->txtEmail)) {
+                $dbUser = \Dao\Security\Security::getUsuarioByUsername($this->txtUser);
+                if (!$dbUser) {
+                    //permitir que ingrese el email en el mismo campo usuario
+                    $dbUser = \Dao\Security\Security::getUsuarioByEmail(strtolower($this->txtUser));
+                }
+                if ($dbUser) {
                     if ($dbUser["userest"] != \Dao\Security\Estados::ACTIVO) {
-                        $this->generalError = "¡Credenciales son incorrectas!";
+                        $this->generalError = "¡Cuenta no está activa!";
                         $this->hasError = true;
                         error_log(
                             sprintf(
                                 "ERROR: %d %s tiene cuenta con estado %s",
                                 $dbUser["usercod"],
-                                $dbUser["useremail"],
+                                $dbUser["username"],
                                 $dbUser["userest"]
                             )
                         );
@@ -44,17 +51,19 @@ class Login extends \Controllers\PublicController
                             sprintf(
                                 "ERROR: %d %s contraseña incorrecta",
                                 $dbUser["usercod"],
-                                $dbUser["useremail"]
+                                $dbUser["username"]
                             )
                         );
-                        // Aqui se debe establecer acciones segun la politica de la institucion.
                     }
                     if (! $this->hasError) {
                         \Utilities\Security::login(
                             $dbUser["usercod"],
                             $dbUser["username"],
-                            $dbUser["useremail"]
+                            $dbUser["useremail"],
+                            $dbUser["usertipo"]
                         );
+                        \Utilities\Nav::invalidateNavData();
+                        \Utilities\Nav::setNavContext();
                         if (\Utilities\Context::getContextByKey("redirto") !== "") {
                             \Utilities\Site::redirectTo(
                                 \Utilities\Context::getContextByKey("redirto")
@@ -64,13 +73,12 @@ class Login extends \Controllers\PublicController
                         }
                     }
                 } else {
-                    error_log(
-                        sprintf(
-                            "ERROR: %s trato de ingresar",
-                            $this->txtEmail
-                        )
-                    );
-                    $this->generalError = "¡Credenciales son incorrectas!";
+                    if (\Utilities\Context::getContextByKey("DEVELOPMENT") == "1") {
+                        $this->generalError = "Usuario no encontrado (DEV)";
+                    } else {
+                        $this->generalError = "¡Credenciales son incorrectas!";
+                    }
+                    error_log(sprintf("ERROR: %s trato de ingresar (no encontrado)", $this->txtUser));
                 }
             }
         }
@@ -78,4 +86,3 @@ class Login extends \Controllers\PublicController
         \Views\Renderer::render("security/login", $dataView);
     }
 }
-?>
