@@ -70,6 +70,13 @@ class Usuario extends Table
         string $userpswdchg,
         string $usertipo
     ) {
+        // Si se proporciona nueva contraseña (no vacía y no es un hash ya), hashearla
+        $finalPassword = $userpswd;
+        if (!empty($userpswd) && strlen($userpswd) < 60) {
+            // Si la contraseña es corta (no es un hash bcrypt que tiene 60+ caracteres), hashearla
+            $finalPassword = self::_hashPassword($userpswd);
+        }
+
         $updSql = "UPDATE usuario SET 
                    useremail = :useremail,
                    username = :username,
@@ -87,7 +94,7 @@ class Usuario extends Table
             "usercod"      => $usercod,
             "useremail"    => $useremail,
             "username"     => $username,
-            "userpswd"     => $userpswd,
+            "userpswd"     => $finalPassword,
             "userfching"   => ($userfching === '' ? null : $userfching),
             "userpswdest"  => $userpswdest,
             "userpswdexp"  => ($userpswdexp === '' ? null : $userpswdexp),
@@ -123,5 +130,19 @@ class Usuario extends Table
     {
         $insSql = "INSERT INTO roles_usuarios (usercod, rolescod, roleuserest, roleuserfch, roleuserexp) VALUES (:usercod, :rolescod, :roleuserest, NOW(), NULL);";
         return self::executeNonQuery($insSql, ["usercod" => $usercod, "rolescod" => $rolescod, "roleuserest" => $roleuserest]);
+    }
+
+    private static function _saltPassword($password)
+    {
+        return hash_hmac(
+            "sha256",
+            $password,
+            \Utilities\Context::getContextByKey("PWD_HASH")
+        );
+    }
+
+    private static function _hashPassword($password)
+    {
+        return password_hash(self::_saltPassword($password), defined('PASSWORD_ALGORITHM') ? PASSWORD_ALGORITHM : PASSWORD_DEFAULT);
     }
 }

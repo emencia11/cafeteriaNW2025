@@ -17,7 +17,7 @@
       <script src="{{~BASE_DIR}}/{{this}}"></script>
     {{endfor BeginScripts}}
   </head>
-  <body class="bg-light text-dark">
+  <body class="bg-light text-dark d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php?page={{PRIVATE_DEFAULT_CONTROLLER}}">
@@ -31,17 +31,19 @@
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item"><a class="nav-link" href="index.php?page={{PRIVATE_DEFAULT_CONTROLLER}}">Inicio</a></li>
             {{foreach NAVIGATION}}
-              {{if submenu}}
-                <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle" href="{{nav_url}}" id="navDropdown{{~id}}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{nav_label}}</a>
-                  <ul class="dropdown-menu" aria-labelledby="navDropdown{{~id}}">
-                    {{foreach submenu}}
-                      <li><a class="dropdown-item" href="{{nav_url}}">{{nav_label}}</a></li>
-                    {{endfor submenu}}
-                  </ul>
-                </li>
-              {{else}}
-              {{endif submenu}}
+            {{if submenu}}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="dropdown{{id}}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{nav_label}}</a>
+              <ul class="dropdown-menu" aria-labelledby="dropdown{{id}}">
+                {{foreach submenu}}
+                <li><a class="dropdown-item" href="{{nav_url}}">{{nav_label}}</a></li>
+                {{endfor submenu}}
+              </ul>
+            </li>
+            {{endif submenu}}
+            {{ifnot submenu}}
+            <li class="nav-item"><a class="nav-link" href="{{nav_url}}">{{nav_label}}</a></li>
+            {{endifnot submenu}}
             {{endfor NAVIGATION}}
           </ul>
           <ul class="navbar-nav ms-auto">

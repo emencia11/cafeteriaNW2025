@@ -20,10 +20,7 @@
           {{if errorPswd}}<div class="invalid-feedback">{{errorPswd}}</div>{{endif errorPswd}}
         </div>
 
-        <div class="mb-3 form-check">
-          <input type="checkbox" class="form-check-input" id="chkRemember" name="chkRemember">
-          <label class="form-check-label" for="chkRemember">Recordarme</label>
-        </div>
+
 
         <div class="d-grid">
           <button id="btnLogin" class="btn btn-primary" type="submit">Iniciar Sesión</button>
