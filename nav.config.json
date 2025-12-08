@@ -22,7 +22,7 @@
     {
       "id":"Menu_AdminModule",
       "nav_url": "#",
-      "nav_label": "<i class=\"fas fa-cog\"></i>&nbsp;Administración",
+      "nav_label": "<i class=\"\"></i>&nbsp;Administración",
       "submenu": [
         {
           "id":"Menu_Roles",
