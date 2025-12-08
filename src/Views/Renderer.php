@@ -51,6 +51,10 @@ class Renderer
         }
         //union de variables de sessión
         $datos = array_merge($_SESSION, $datos);
+        // Si existe sesión de login, aplanarla a variables de primer nivel
+        if (isset($_SESSION["login"]) && is_array($_SESSION["login"])) {
+            $datos = array_merge($_SESSION["login"], $datos);
+        }
         if (isset($datos["layoutFile"]) && $layoutFile === "layout.view.tpl") {
             $layoutFile = $datos["layoutFile"];
         }

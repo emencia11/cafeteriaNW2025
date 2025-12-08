@@ -70,32 +70,72 @@ class Usuario extends Table
         string $userpswdchg,
         string $usertipo
     ) {
-        $updSql = "UPDATE usuario SET 
-                   useremail = :useremail,
-                   username = :username,
-                   userpswd = :userpswd,
-                   userfching = :userfching,
-                   userpswdest = :userpswdest,
-                   userpswdexp = :userpswdexp,
-                   userest = :userest,
-                   useractcod = :useractcod,
-                   userpswdchg = :userpswdchg,
-                   usertipo = :usertipo
-                   WHERE usercod = :usercod;";
+        // Si viene contraseña vacía, no actualizar ese campo
+        $actualizarPassword = !empty($userpswd);
+        $finalPassword = $userpswd;
+        
+        if ($actualizarPassword) {
+            // Si la contraseña no es un hash ya (bcrypt tiene 60 caracteres), hashearla
+            if (strlen($userpswd) < 60) {
+                $finalPassword = self::_hashPassword($userpswd);
+            }
+        }
 
-        $newUpdateData = [
-            "usercod"      => $usercod,
-            "useremail"    => $useremail,
-            "username"     => $username,
-            "userpswd"     => $userpswd,
-            "userfching"   => ($userfching === '' ? null : $userfching),
-            "userpswdest"  => $userpswdest,
-            "userpswdexp"  => ($userpswdexp === '' ? null : $userpswdexp),
-            "userest"      => $userest,
-            "useractcod"   => $useractcod,
-            "userpswdchg"  => $userpswdchg,
-            "usertipo"     => $usertipo
-        ];
+        // Construir SQL dinámicamente según si se actualiza contraseña o no
+        if ($actualizarPassword) {
+            $updSql = "UPDATE usuario SET 
+                       useremail = :useremail,
+                       username = :username,
+                       userpswd = :userpswd,
+                       userfching = :userfching,
+                       userpswdest = :userpswdest,
+                       userpswdexp = :userpswdexp,
+                       userest = :userest,
+                       useractcod = :useractcod,
+                       userpswdchg = :userpswdchg,
+                       usertipo = :usertipo
+                       WHERE usercod = :usercod;";
+
+            $newUpdateData = [
+                "usercod"      => $usercod,
+                "useremail"    => $useremail,
+                "username"     => $username,
+                "userpswd"     => $finalPassword,
+                "userfching"   => ($userfching === '' ? null : $userfching),
+                "userpswdest"  => $userpswdest,
+                "userpswdexp"  => ($userpswdexp === '' ? null : $userpswdexp),
+                "userest"      => $userest,
+                "useractcod"   => $useractcod,
+                "userpswdchg"  => $userpswdchg,
+                "usertipo"     => $usertipo
+            ];
+        } else {
+            // No actualizar el campo userpswd
+            $updSql = "UPDATE usuario SET 
+                       useremail = :useremail,
+                       username = :username,
+                       userfching = :userfching,
+                       userpswdest = :userpswdest,
+                       userpswdexp = :userpswdexp,
+                       userest = :userest,
+                       useractcod = :useractcod,
+                       userpswdchg = :userpswdchg,
+                       usertipo = :usertipo
+                       WHERE usercod = :usercod;";
+
+            $newUpdateData = [
+                "usercod"      => $usercod,
+                "useremail"    => $useremail,
+                "username"     => $username,
+                "userfching"   => ($userfching === '' ? null : $userfching),
+                "userpswdest"  => $userpswdest,
+                "userpswdexp"  => ($userpswdexp === '' ? null : $userpswdexp),
+                "userest"      => $userest,
+                "useractcod"   => $useractcod,
+                "userpswdchg"  => $userpswdchg,
+                "usertipo"     => $usertipo
+            ];
+        }
 
         return self::executeNonQuery($updSql, $newUpdateData);
     }
@@ -123,5 +163,19 @@ class Usuario extends Table
     {
         $insSql = "INSERT INTO roles_usuarios (usercod, rolescod, roleuserest, roleuserfch, roleuserexp) VALUES (:usercod, :rolescod, :roleuserest, NOW(), NULL);";
         return self::executeNonQuery($insSql, ["usercod" => $usercod, "rolescod" => $rolescod, "roleuserest" => $roleuserest]);
+    }
+
+    private static function _saltPassword($password)
+    {
+        return hash_hmac(
+            "sha256",
+            $password,
+            \Utilities\Context::getContextByKey("PWD_HASH")
+        );
+    }
+
+    private static function _hashPassword($password)
+    {
+        return password_hash(self::_saltPassword($password), defined('PASSWORD_ALGORITHM') ? PASSWORD_ALGORITHM : PASSWORD_DEFAULT);
     }
 }

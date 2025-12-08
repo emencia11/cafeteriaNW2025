@@ -2,11 +2,11 @@
 
 namespace Controllers\Mantenimientos;
 
-use Controllers\PublicController;
+use Controllers\AdminController;
 use Views\Renderer;
 use Dao\Roles\Roles as RolesDAO;
 
-class Roles extends PublicController
+class Roles extends AdminController
 {
     public function run(): void
     {

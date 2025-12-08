@@ -2,11 +2,11 @@
 
 namespace Controllers\Mantenimientos;
 
-use Controllers\PublicController;
+use Controllers\AdminController;
 use Views\Renderer;
 use Dao\Funciones\Funciones as FuncionesDAO;
 
-class Funciones extends PublicController
+class Funciones extends AdminController
 {
     public function run(): void
     {

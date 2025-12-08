@@ -15,7 +15,8 @@ class Validators {
     }
 
     static public function IsValidPassword($valor){
-        return preg_match("/^(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[^\w\d\s:])([^\s]){8,32}$/", $valor) && true;
+        // Mínimo 8 caracteres, 1 mayúscula, 1 minúscula, 1 número, 1 caracter especial (cualquiera que no sea letra/número)
+        return preg_match("/^(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[^\w\s])([^\s]){8,32}$/", $valor) && true;
     }
 
     private function __construct()

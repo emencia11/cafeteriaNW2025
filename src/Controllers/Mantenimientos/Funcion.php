@@ -2,7 +2,7 @@
 
 namespace Controllers\Mantenimientos;
 
-use Controllers\PublicController;
+use Controllers\AdminController;
 use Utilities\Site;
 use Utilities\Validators;
 use Views\Renderer;
@@ -12,7 +12,7 @@ use Exception;
 const FuncionList = "index.php?page=Mantenimientos-Funciones";
 const FuncionView = "mantenimientos/funciones/form";
 
-class Funcion extends PublicController
+class Funcion extends AdminController
 {
     private $modes = [
         "INS" => "Nueva Función",
@@ -69,8 +69,8 @@ class Funcion extends PublicController
                                 break;
                         }
                     } catch (Exception $err) {
-                        error_log($err, 0);
-                        $this->errores[] = $err;
+                        error_log($err);
+                        $this->errores[] = $err->getMessage();
                     }
                 }
             }

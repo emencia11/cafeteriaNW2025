@@ -2,7 +2,7 @@
 
 namespace Controllers\Mantenimientos;
 
-use Controllers\PublicController;
+use Controllers\AdminController;
 use Views\Renderer;
 use Utilities\Site;
 use Utilities\Validators;
@@ -13,7 +13,7 @@ use Exception;
 const RolList = "index.php?page=Mantenimientos-Roles";
 const RolView = "mantenimientos/roles/form";
 
-class Rol extends PublicController
+class Rol extends AdminController
 {
     private $modes = [
         "INS" => "Nuevo Rol",
@@ -149,6 +149,10 @@ class Rol extends PublicController
 
         // funciones disponibles y asignadas
         $allFunciones = FuncionesDAO::obtenerFunciones();
+        // Keep only active functions for assignable list
+        $allFunciones = array_filter($allFunciones, function($f) {
+            return isset($f['fnest']) && $f['fnest'] === 'ACT';
+        });
         $assigned = [];
         if ($this->mode !== "INS") {
             $asig = RolesDAO::obtenerFuncionesPorRol($this->rolescod);

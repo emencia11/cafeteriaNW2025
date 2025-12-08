@@ -1,35 +1,50 @@
-<section class="fullCenter">
-  <form class="grid" method="post" action="index.php?page=sec_login{{if redirto}}&redirto={{redirto}}{{endif redirto}}">
-    <section class="depth-1 row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
-      <h1 class="col-12">Iniciar Sesión</h1>
-    </section>
-    <section class="depth-1 py-5 row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
-      <div class="row">
-        <label class="col-12 col-m-4 flex align-center" for="txtEmail">Correo Electrónico</label>
-        <div class="col-12 col-m-8">
-          <input class="width-full" type="email" id="txtEmail" name="txtEmail" value="{{txtEmail}}" />
+<section class="d-flex align-items-center justify-content-center" style="min-height:70vh;">
+  <div class="card shadow-sm w-100" style="max-width:420px;">
+    <div class="card-body">
+      <h3 class="card-title mb-3 text-center">Iniciar Sesión</h3>
+
+      {{if generalError}}
+        <div class="alert alert-danger" role="alert">{{generalError}}</div>
+      {{endif generalError}}
+
+      <form id="frmLogin" method="post" action="index.php?page=Sec_Login{{if redirto}}&redirto={{redirto}}{{endif redirto}}" novalidate>
+        <div class="mb-3">
+          <label for="txtUser" class="form-label">Usuario</label>
+          <input type="text" class="form-control {{if errorUser}}is-invalid{{endif errorUser}}" id="txtUser" name="txtUser" value="{{txtUser}}" required autocomplete="username">
+          {{if errorUser}}<div class="invalid-feedback">{{errorUser}}</div>{{endif errorUser}}
         </div>
-        {{if errorEmail}}
-          <div class="error col-12 py-2 col-m-8 offset-m-4">{{errorEmail}}</div>
-        {{endif errorEmail}}
-      </div>
-      <div class="row">
-        <label class="col-12 col-m-4 flex align-center" for="txtPswd">Contraseña</label>
-        <div class="col-12 col-m-8">
-         <input class="width-full" type="password" id="txtPswd" name="txtPswd" value="{{txtPswd}}" />
+
+        <div class="mb-3">
+          <label for="txtPswd" class="form-label">Contraseña</label>
+          <input type="password" class="form-control {{if errorPswd}}is-invalid{{endif errorPswd}}" id="txtPswd" name="txtPswd" value="{{txtPswd}}" required>
+          {{if errorPswd}}<div class="invalid-feedback">{{errorPswd}}</div>{{endif errorPswd}}
         </div>
-        {{if errorPswd}}
-        <div class="error col-12 py-2 col-m-8 offset-m-4">{{errorPswd}}</div>
-        {{endif errorPswd}}
+
+
+
+        <div class="d-grid">
+          <button id="btnLogin" class="btn btn-primary" type="submit">Iniciar Sesión</button>
+        </div>
+      </form>
+
+      <div class="mt-3 text-center small text-muted">
+        <a href="index.php?page=Sec_Register">Crear cuenta</a>
       </div>
-    {{if generalError}}
-      <div class="row">
-        {{generalError}}
-      </div>
-    {{endif generalError}}
-    <div class="row right flex-end px-4">
-      <button class="primary" id="btnLogin" type="submit">Iniciar Sesión</button>
     </div>
-    </section>
-  </form>
+  </div>
 </section>
+
+<script>
+(function(){
+  'use strict'
+  const form = document.getElementById('frmLogin');
+  form.addEventListener('submit', function(event){
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+      form.classList.add('was-validated');
+      return false;
+    }
+  }, false);
+})();
+</script>

@@ -16,13 +16,14 @@ class Security {
     {
         unset($_SESSION["login"]);
     }
-    public static function login($userId, $userName, $userEmail)
+    public static function login($userId, $userName, $userEmail, $userTipo = '')
     {
         $_SESSION["login"] = array(
             "isLogged" => true,
             "userId" => $userId,
             "userName" => $userName,
-            "userEmail" => $userEmail
+            "userEmail" => $userEmail,
+            "usertipo" => $userTipo
         );
     }
     public static function isLogged():bool

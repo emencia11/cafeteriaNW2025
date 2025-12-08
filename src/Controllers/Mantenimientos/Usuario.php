@@ -2,7 +2,7 @@
 
 namespace Controllers\Mantenimientos;
 
-use Controllers\PublicController;
+use Controllers\AdminController;
 use Utilities\Site;
 use Utilities\Validators;
 use Views\Renderer;
@@ -12,7 +12,7 @@ use Exception;
 const UsuarioList = "index.php?page=Mantenimientos-Usuarios";
 const UsuarioView = "mantenimientos/usuario/form";
 
-class Usuario extends PublicController
+class Usuario extends AdminController
 {
     private $modes = [
         "INS" => "Nuevo Usuario",
@@ -96,8 +96,8 @@ class Usuario extends PublicController
                                 break;
                         }
                     } catch (Exception $err) {
-                        error_log($err, 0);
-                        $this->errores[] = $err;
+                        error_log($err);
+                        $this->errores[] = $err->getMessage();
                     }
                 }
             }
@@ -257,6 +257,10 @@ class Usuario extends PublicController
         $viewData["isDisplay"] = $this->mode === "DSP";
         $viewData["selected" . $this->userest] = "selected";
         $allRoles = \Dao\Roles\Roles::obtenerRoles();
+        // Mostrar sólo roles activos como seleccionables
+        $allRoles = array_filter($allRoles, function($r) {
+            return isset($r['rolesest']) && $r['rolesest'] === 'ACT';
+        });
         $assigned = [];
         if ($this->mode !== "INS") {
             $asig = DAOUsuario::obtenerRolesPorUsuario($this->usercod);

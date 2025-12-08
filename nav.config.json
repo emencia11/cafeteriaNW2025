@@ -16,21 +16,30 @@
       "id":"Menu_PaymentCheckout",
       "nav_url": "index.php?page=Checkout_Checkout",
       "nav_label": "Carretilla de Compra"
-    },
+    }
+  ],
+  "admin": [
     {
-      "id":"Menu_Roles",
-      "nav_url": "index.php?page=Mantenimientos-Roles",
-      "nav_label": "Roles"
-    },
-    {
-      "id":"Menu_Usuarios",
-      "nav_url": "index.php?page=Mantenimientos-Usuarios",
-      "nav_label": "Usuarios"
-    },
-    {
-      "id":"Menu_Funciones",
-      "nav_url": "index.php?page=Mantenimientos-Funciones",
-      "nav_label": "Funciones"
+      "id":"Menu_AdminModule",
+      "nav_url": "#",
+      "nav_label": "<i class=\"\"></i>&nbsp;Administración",
+      "submenu": [
+        {
+          "id":"Menu_Roles",
+          "nav_url": "index.php?page=Mantenimientos-Roles",
+          "nav_label": "Roles"
+        },
+        {
+          "id":"Menu_Usuarios",
+          "nav_url": "index.php?page=Mantenimientos-Usuarios",
+          "nav_label": "Usuarios"
+        },
+        {
+          "id":"Menu_Funciones",
+          "nav_url": "index.php?page=Mantenimientos-Funciones",
+          "nav_label": "Funciones"
+        }
+      ]
     }
   ]
 }
