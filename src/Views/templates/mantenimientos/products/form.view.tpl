@@ -1,4 +1,4 @@
-<section class="container">
+<section class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="m-0">{{modeDsc}}</h2>
     </div>
@@ -13,86 +13,75 @@
         </div>
     {{endif hasErrores}}
 
-    <form class="form-section" action="index.php?page=Mantenimientos-Productos&mode={{mode}}&id_producto={{id_producto}}" method="POST">
-        <input type="hidden" name="vlt" value="{{token}}" />
+    <form action="index.php?page=Mantenimientos-Product&mode={{mode}}&id_producto={{id_producto}}" 
+          method="POST" 
+          enctype="multipart/form-data">
+
+        <input type="hidden" name="vlt" value="{{token}}">
+        
+        <input type="hidden" name="id_producto" value="{{id_producto}}">
+        <input type="hidden" name="nombre_producto" value="{{nombre_producto}}">
+        <input type="hidden" name="precio_producto" value="{{precio_producto}}">
+        <input type="hidden" name="imagen_producto" value="{{imagen_producto}}">
 
         <div class="row g-3">
+            <input type="text" value="{{codigoReadonly}}" style="display:none;"/>
 
-            <!-- ID PRODUCTO -->
-            <div class="col-md-3">
-                <label for="id_producto" class="form-label">ID Producto</label>
-                <input type="text" class="form-control" name="id_producto" id="id_producto"
-                       value="{{id_producto}}" {{codigoReadonly}} />
-            </div>
+            <div class="row align-items-start mt-3 pt-2">
+                
+                <div class="col-md-5 mb-3">
+                        <div class="mb-2">
+                            <img src="{{imagen_producto}}" 
+                                 alt="{{nombre_producto}}" 
+                                 class="img-fluid rounded" style="width:70%;"/>
+                        </div>
+                </div>
 
-            <!-- NOMBRE PRODUCTO -->
-            <div class="col-md-5">
-                <label for="nombre_producto" class="form-label">Nombre Producto</label>
-                <input type="text" class="form-control" name="nombre_producto" id="nombre_producto"
-                       value="{{nombre_producto}}" {{readonly}} />
-            </div>
-
-            <!-- DESCRIPCIÓN -->
-            <div class="col-md-4">
-                <label for="descripcion_producto" class="form-label">Descripción</label>
-                <textarea class="form-control" name="descripcion_producto" id="descripcion_producto" {{readonly}}>{{descripcion_producto}}</textarea>
-            </div>
-
-            <!-- IMAGEN -->
-            <div class="col-md-4">
-                <label for="imagen_producto" class="form-label">Imagen</label>
-                {{if mode == "INS"}}
-                    <input type="file" class="form-control" name="imagen_producto" id="imagen_producto" />
-                {{else}}
-                    <div class="mb-2">
-                        <img src="/public/imgs/cartas/{{imagen_producto}}" alt="{{nombre_producto}}" class="img-thumbnail" style="max-height:150px;">
+                <div class="col-md-7">
+                    <div class="mb-3">
+                        <label for="nombre_producto" class="form-label">Nombre Producto</label>
+                        <input type="text" class="form-control" name="nombre_producto" id="nombre_producto"
+                               value="{{nombre_producto}}" {{readonly}} />
                     </div>
-                    <input type="file" class="form-control" name="imagen_producto" id="imagen_producto" />
-                {{endif mode == "INS"}}
+
+                    <div class="mb-3">
+                        <label for="descripcion_producto" class="form-label">Descripción</label>
+                        <textarea class="form-control" name="descripcion_producto" 
+                                  id="descripcion_producto" {{readonly}}>{{descripcion_producto}}</textarea>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="cantidad_producto" class="form-label">Cantidad Stock</label>
+                            <input type="text" class="form-control" name="cantidad_producto" id="cantidad_producto"
+                                   value="{{cantidad_producto}}" {{readonly}} />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="precio_producto" class="form-label">Precio</label>
+                            <input type="number" step="0.01" class="form-control" name="precio_producto" id="precio_producto"
+                                   value="{{precio_producto}}" {{readonly}} />
+                        </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="cantidad_compra" class="form-label">Cantidad a comprar:</label>
+                            <input type="number" class="form-control" name="cantidad_compra" id="cantidad_producto"
+                                   value="1"/>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- MARCA -->
-            <div class="col-md-4">
-                <label for="marca_producto" class="form-label">Marca</label>
-                {{if mode == "INS"}}
-                    <input type="text" class="form-control" name="marca_producto" id="marca_producto" value="{{marca_producto}}" />
-                {{else}}
-                    <select name="marca_producto" id="marca_producto" class="form-select" {{readonly}}>
-                        <option value="">Seleccione Marca</option>
-                        {{foreach marcas}}
-                            <option value="{{id_marca}}" {{if ../marca_producto == id_marca}}selected{{endif}}>{{nombre_marca}}</option>
-                        {{endfor marcas}}
-                    </select>
-                {{endif mode == "INS"}}
-            </div>
-
-            <!-- CANTIDAD -->
-            <div class="col-md-4">
-                <label for="cantidad_producto" class="form-label">Cantidad</label>
-                <input type="number" class="form-control" name="cantidad_producto" id="cantidad_producto"
-                       value="{{cantidad_producto}}" {{readonly}} />
-            </div>
-
-            <!-- CATEGORÍA -->
-            <div class="col-md-4">
-                <label for="categoria_producto" class="form-label">Categoría</label>
-                <input type="text" class="form-control" name="categoria_producto" id="categoria_producto"
-                       value="{{categoria_producto}}" {{readonly}} />
-            </div>
-
-            <!-- PRECIO -->
-            <div class="col-md-4">
-                <label for="precio_producto" class="form-label">Precio</label>
-                <input type="number" step="0.01" class="form-control" name="precio_producto" id="precio_producto"
-                       value="{{precio_producto}}" {{readonly}} />
-            </div>
-
-            <!-- BOTONES -->
-            <div class="col-12 form-actions mt-3">
+            <div class="d-flex gap-3 mt-4">
                 <button id="btnCancelar" class="btn btn-secondary">Cancelar</button>
-                {{ifnot isDisplay}}
-                    <button type="submit" class="btn btn-primary">Confirmar</button>
-                {{endifnot isDisplay}}
+                
+                {{if isDisplay}}
+                <button name="btn_añadir" type="submit" class="btn btn-primary">Añadir al carrito</button>
+                {{endif isDisplay}}
+                
+                {{if isIns}}
+                <button name="btn_confirmar" type="submit" class="btn btn-primary">Guardar</button>
+                {{endif isIns}}
             </div>
         </div>
     </form>
@@ -105,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", (e) => {
             e.preventDefault();
             e.stopPropagation();
-            window.location.assign("index.php?page=Mantenimientos-Productos");
+            window.location.assign("index.php?page=Mantenimientos-Products");
         });
     }
 });
