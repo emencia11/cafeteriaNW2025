@@ -1,6 +1,6 @@
 <div class="text-center mb-5">
   <h1 class="fw-bold mb-2 faq-title">
-    <i class="fas fa-question-circle me-2"></i>Preguntas Frecuentes
+    <i class=""></i>Preguntas Frecuentes
   </h1>
   <p class="text-muted">Todo lo que necesitas saber sobre Café del Pueblo</p>
 </div>
