@@ -17,7 +17,8 @@ class PCarrito extends PublicController
         $items = [];
 
         foreach ($carrito as $key => $producto){
-            $subtotal = ($producto["precio_producto"] * $producto["cantidad_compra"] )* 0.15;
+            $subtotal = ($producto["precio_producto"] * $producto["cantidad_compra"] );
+
 
             $total += $subtotal;
 
@@ -29,11 +30,16 @@ class PCarrito extends PublicController
             $items[] = $producto;
 
         }
+        
         $viewData["items"] = $items;
         $viewData["total"] = number_format($total, 2);
         
         $viewData["hasItems"] = count($items) > 0;
 
         Renderer::render("mantenimientos/products/carrito", $viewData);
+        /*
+        usar esto cuando se agregue la pasarela de pago
+        
+        */
     }
 }

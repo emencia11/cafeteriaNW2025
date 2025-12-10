@@ -26,7 +26,7 @@ class Product extends PublicController
     private int $id_producto = 0;
     private string $nombre_producto = "";
     private string $descripcion_producto = "";
-    private array|null $imagen_producto = null;
+    private string|array|null $imagen_producto = null;
     private float  $precio_producto = 0.0;
     private string $cantidad_producto = '';
     private string $boton ="";
@@ -53,13 +53,14 @@ class Product extends PublicController
                     $producto_itemp = [
                     "id_producto"=>intval($_POST["id_producto"]),
                     "nombre_producto"=>$_POST["nombre_producto"],
+                    "descripcion_producto"=>$_POST["descripcion_producto"],
                     "precio_producto"=>floatval($_POST["precio_producto"]),
                     "cantidad_compra"=>intval($_POST["cantidad_compra"])
                 ];
             }
 
                 if (!isset($_SESSION["carrito_compras"])) {
-                    $_SESSION["carrito_compras"] = array();
+                    $_SESSION["carrito_compras"] = [];
                 }
 
                 $_SESSION["carrito_compras"][] = $producto_itemp;

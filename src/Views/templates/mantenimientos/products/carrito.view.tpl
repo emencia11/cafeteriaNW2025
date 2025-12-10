@@ -26,14 +26,6 @@
                                 <td class="text-center">{{cantidad_compra}}</td>
                                 <td class="text-end">L. {{precio_producto}}</td>
                                 <td class="text-end fw-bold">L. {{subtotal}}</td>
-                                <td class="text-end">
-                                    <form action="index.php?page=Mantenimientos-PCarrito&mode=DEL" method="post">
-                                        <input type="hidden" name="linea" value="{{linea}}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="fas fa-trash"></i> X
-                                        </button>
-                                    </form>
-                                </td>
                             </tr>
                             {{endfor items}}
                         </tbody>
@@ -53,9 +45,11 @@
                         <strong class="text-primary fs-4">L. {{total}}</strong>
                     </div>
                     <hr>
-                    <button class="btn btn-success w-100 py-2">
-                        Proceder al Pago
-                    </button>
+                    <form action="index.php?page=Mantenimientos-PCheckout" method="POST">
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            Proceder al Pago
+                        </button>
+                    </form>
                     <a href="index.php?page=Mantenimientos-Products" class="btn btn-outline-secondary w-100 py-2 mt-2">
                         Seguir Comprando
                     </a>
