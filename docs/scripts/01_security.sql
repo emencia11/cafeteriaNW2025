@@ -68,3 +68,15 @@ CREATE TABLE `bitacora` (
     `bitusuario` bigint(18) DEFAULT NULL,
     PRIMARY KEY (`bitacoracod`)
 ) ENGINE = InnoDB AUTO_INCREMENT = 10 DEFAULT CHARSET = utf8;
+--Insertar las funciones específicas de productos 
+INSERT  INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`)
+VALUES 
+('Controllers\\Mantenimientos\\Products', 'Módulo de Productos', 'ACT', 'CTR');
+
+
+INSERT  INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`)
+VALUES 
+('Products_INS', 'Crear Nuevo Producto', 'ACT', 'FNC'),
+('Products_UPD', 'Editar Producto', 'ACT', 'FNC'),
+('Products_DEL', 'Eliminar Producto', 'ACT', 'FNC'),
+('Products_DSP', 'Ver Detalles de Producto', 'ACT', 'FNC');
