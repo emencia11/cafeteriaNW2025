@@ -166,7 +166,6 @@ class Product extends PrivateController
     {
         $errors = [];
 
-        // 1. Validación del Token
         $this->validationToken = $_POST["vlt"] ?? '';
         if (
             isset($_SESSION[$this->name . "_token"]) &&
@@ -271,7 +270,6 @@ class Product extends PrivateController
 
         return $errors;
     }
-
     private function generarTokenDeValidacion()
     {
         $this->validationToken = md5(gettimeofday(true) . $this->name . rand(1000, 9999));
