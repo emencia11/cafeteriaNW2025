@@ -28,7 +28,6 @@ class Products extends PublicController
         $viewData["total"] = count($viewData["productos"]);
 
         Renderer::render("mantenimientos/products/products", $viewData);
-
        
     }
 }

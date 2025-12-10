@@ -90,4 +90,16 @@ class Products extends Table
         return self::executeNonQuery($sqlstr, $params);
     }
 
+    public static function Guardar_compra($id_producto, $cantidad_comprada, $valor){
+        $sqlstr = "INSERT INTO detalle_compra (id_producto, cantidad_comprada,valor) VALUES(:id_producto, :cantidad_comprada, :valor);";
+
+        $params = [
+            "id_producto" => $id_producto,
+            "cantidad_comprada" => $cantidad_comprada,
+            "valor" => $valor
+        ];
+        return self::executeNonQuery($sqlstr, $params);
+    }
+
+    
 }

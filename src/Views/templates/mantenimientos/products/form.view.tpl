@@ -19,6 +19,7 @@
         <input type="hidden" name="vlt" value="{{token}}">
         <div class="row g-3">
             <input type="text" value="{{codigoReadonly}}" style="display:none;"/>
+            <input type="hidden" name="id_producto" value="{{id_producto}}">
 
             <div class="row align-items-start mt-3 pt-2">
                 

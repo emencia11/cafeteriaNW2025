@@ -24,7 +24,7 @@
     <div class="row mt-4">
         <div class="col-12">
             <a href="index.php?page=Mantenimientos-Products" class="btn text-success border-success px-4 py-2" style="font-weight: bold; border-width: 3px !important;">
-                Regresar
+                Regresar a la Tienda
             </a>
         </div>
     </div>

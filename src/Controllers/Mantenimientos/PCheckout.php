@@ -6,6 +6,7 @@ use Utilities\Paypal\PayPalOrder;
 use Utilities\Paypal\PayPalRestApi;
 use Utilities\Context;
 use Utilities\Site;
+use Dao\Products\Products as DaoProductos;
 
 class PCheckout extends PublicController
 {
@@ -22,12 +23,20 @@ class PCheckout extends PublicController
 
             $PayPalOrder = new PayPalOrder(
                 "orden_" . time(),
-                "http://127.0.0.1/cafeteriaNW2025/index.php?page=Checkout_Error",
+                "http://127.0.0.1/cafeteriaNW2025/index.php?page=Mantenimientos-PCarrito",
                 "http://127.0.0.1/cafeteriaNW2025/index.php?page=Mantenimientos-PConfirm",
                 
             );
+            $total = 0;
+
+            $total = 0;
+            
 
             foreach ($carrito as $prod) {
+
+                $subtotal = $prod["precio_producto"] * $prod["cantidad_compra"];
+                $total += $subtotal;
+
                 $PayPalOrder->addItem(
                     $prod["nombre_producto"],
                     $prod["descripcion_producto"],
@@ -37,7 +46,14 @@ class PCheckout extends PublicController
                     intval($prod["cantidad_compra"]),
                     "PHYSICAL_GOODS"
                 );
+
+                $id_producto = $prod["id_producto"];
+                $cantidad_compra = $prod["cantidad_compra"];
+                $valor = $subtotal; 
+
+                DaoProductos::Guardar_compra($id_producto, $cantidad_compra, $valor);
             }
+
 
             $PayPalRestApi = new PayPalRestApi(
                 Context::getContextByKey("PAYPAL_CLIENT_ID"),
