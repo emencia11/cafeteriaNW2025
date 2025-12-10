@@ -26,7 +26,7 @@ class Product extends PublicController
     private int $id_producto = 0;
     private string $nombre_producto = "";
     private string $descripcion_producto = "";
-    private string $imagen_producto = "";
+    private array|null $imagen_producto = null;
     private float  $precio_producto = 0.0;
     private string $cantidad_producto = '';
     private string $boton ="";
@@ -42,12 +42,21 @@ class Product extends PublicController
             $this->page_init();
             if($this->isPostBack()){
                 if(isset($_POST["btn_añadir"])){
+                    if (empty($_POST['nombre_producto']) || 
+                        empty($_POST['descripcion_producto']) || 
+                        empty($_FILES['imagen_producto']) ||
+                        empty($_POST['cantidad_producto']) || 
+                        empty($_POST['precio_producto'])) {
+                        throw new Exception("Todos los campos son obligatorios.");
+                    }
+                    else{
                     $producto_itemp = [
-                    "id_producto"=>$_POST["id_producto"],
+                    "id_producto"=>intval($_POST["id_producto"]),
                     "nombre_producto"=>$_POST["nombre_producto"],
                     "precio_producto"=>floatval($_POST["precio_producto"]),
                     "cantidad_compra"=>intval($_POST["cantidad_compra"])
                 ];
+            }
 
                 if (!isset($_SESSION["carrito_compras"])) {
                     $_SESSION["carrito_compras"] = array();
@@ -106,7 +115,7 @@ class Product extends PublicController
                                 break;
                         }
                     }catch(Exception $ex){
-                        error_log($exc->getMessage(), 0);
+                        error_log($ex->getMessage(), 0);
                         $this->errores[] = "Ocurrió un error al procesar su solicitud";
                     }
                 }
@@ -160,7 +169,6 @@ class Product extends PublicController
     {
         $errors = [];
 
-        // 1. Validación del Token
         $this->validationToken = $_POST["vlt"] ?? '';
         if (
             isset($_SESSION[$this->name . "_token"]) &&
@@ -168,13 +176,12 @@ class Product extends PublicController
         ) {
             throw new Exception("Error de validación de Token");
         }
-
-        $this->id_producto = $_POST["id_producto"] ?? '';
-        $this->nombre_producto = $_POST["nombre_producto"] ?? '';
-        $this->descripcion_producto = $_POST["descripcion_producto"] ?? '';
-        $this->imagen_producto = $_FILES["imagen_producto"] ?? '';                
-        $this->cantidad_producto = $_POST["cantidad_producto"] ?? '';
-        $this->precio_producto = floatval($_POST["precio_producto"] ?? 0);
+        $this->id_producto = isset($_POST["id_producto"]) ? (int)$_POST["id_producto"] : 0;
+        $this->nombre_producto = isset($_POST["nombre_producto"]) ? trim($_POST["nombre_producto"]) : '';
+        $this->descripcion_producto = isset($_POST["descripcion_producto"]) ? trim($_POST["descripcion_producto"]) : '';
+        $this->imagen_producto = $_FILES["imagen_producto"] ?? null;
+        $this->cantidad_producto = isset($_POST["cantidad_producto"]) ? (int)$_POST["cantidad_producto"] : 0;
+        $this->precio_producto = isset($_POST["precio_producto"]) ? (float)$_POST["precio_producto"] : 0.0;
 
         if (Validators::IsEmpty($this->nombre_producto)) {
             $errors[] = "El nombre del producto no puede estar vacío.";
@@ -183,16 +190,26 @@ class Product extends PublicController
         if (Validators::IsEmpty($this->descripcion_producto)) {
             $errors[] = "La descripción del producto no puede estar vacía.";
         }
+        
         if ($this->precio_producto <= 0) {
             $errors[] = "El precio debe ser mayor que 0.";
         }
-        if (Validators::IsEmpty($this->cantidad_producto)) {
-    $errors[] = "La cantidad no puede estar vacía.";
-}
+        
+        if ($this->cantidad_producto < 0) {
+            $errors[] = "La cantidad no puede ser negativa.";
+        }
+        
+        if ($this->mode === 'INS') {
+            if (empty($this->imagen_producto) || $this->imagen_producto['error'] === UPLOAD_ERR_NO_FILE) {
+                $errors[] = "Debe seleccionar una imagen para el producto.";
+            } elseif ($this->imagen_producto['error'] !== UPLOAD_ERR_OK) {
+                $errors[] = "Error al subir la imagen. Código: " . $this->imagen_producto['error'];
+            }
+        }
+
         return $errors;
     }
-
-    private function generarTokenDeValidacion()
+        private function generarTokenDeValidacion()
     {
         $this->validationToken = md5(gettimeofday(true) . $this->name . rand(1000, 9999));
         $_SESSION[$this->name . "_token"] = $this->validationToken;
@@ -228,6 +245,14 @@ class Product extends PublicController
 
         $viewData["isIns"] = $this->mode === "INS";
         $viewData["isDisplay"] = $this->mode === "DSP";
+
+        $oculto_when = ["DSP","DEL"];
+        $comprobando = in_array($this->mode, $oculto_when);
+
+        $viewData["typo"] = $comprobando ? "hidden" : "file";
+
+        $viewData["INS_MODE"]= $this->mode === "INS" ? "hidden" : "text";
+
 
         //$viewData["selected" . $this->estado] = "selected";
         return $viewData;
