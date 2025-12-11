@@ -13,12 +13,12 @@ class Ventas extends Table
                     dc.id_producto,
                     p.nombre_producto,
                     dc.cantidad_comprada,
-                    dc.valor,
-                    (dc.cantidad_comprada * dc.valor) as total
+                    p.precio_producto as valor,
+                    (dc.cantidad_comprada * p.precio_producto) as total
                    FROM detalle_compra dc
                    INNER JOIN productos p ON dc.id_producto = p.id_producto
                    ORDER BY dc.id_compra DESC";
-        
+
         return self::obtenerRegistros($sqlstr, []);
     }
 
@@ -29,7 +29,7 @@ class Ventas extends Table
                     SUM(cantidad_comprada * valor) as total_ingresos,
                     SUM(cantidad_comprada) as total_productos_vendidos
                    FROM detalle_compra";
-        
+
         $result = self::obtenerUnRegistro($sqlstr, []);
         return $result ?: [
             'total_ventas' => 0,
