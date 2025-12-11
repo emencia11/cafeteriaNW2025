@@ -13,6 +13,11 @@
   ],
   "private": [
     {
+      "id":"Menu_Products",
+      "nav_url": "index.php?page=Mantenimientos-Products",
+      "nav_label": "<i class='fas fa-box'></i>&nbsp;Productos"
+    },
+    {
       "id":"Menu_PaymentCheckout",
       "nav_url": "index.php?page=Checkout_Checkout",
       "nav_label": "Carretilla de Compra"

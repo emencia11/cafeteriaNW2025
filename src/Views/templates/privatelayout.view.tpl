@@ -30,6 +30,7 @@
         <div class="collapse navbar-collapse" id="privateNavbar">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item"><a class="nav-link" href="index.php?page={{PRIVATE_DEFAULT_CONTROLLER}}">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="index.php?page=Mantenimientos-Products"><i class=""></i>&nbsp;Productos</a></li>
             {{foreach NAVIGATION}}
             {{if submenu}}
             <li class="nav-item dropdown">
