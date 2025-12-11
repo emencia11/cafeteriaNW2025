@@ -21,6 +21,11 @@
       "id":"Menu_PaymentCheckout",
       "nav_url": "index.php?page=Checkout_Checkout",
       "nav_label": "Carretilla de Compra"
+    },
+    {
+      "id":"Menu_Ventas",
+      "nav_url": "index.php?page=Mantenimientos-Ventas",
+      "nav_label": "<i class='fas fa-shopping-cart'></i>&nbsp;Historial de Ventas"
     }
   ],
   "admin": [
