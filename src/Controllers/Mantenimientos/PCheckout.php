@@ -1,4 +1,5 @@
 <?php
+
 namespace Controllers\Mantenimientos;
 
 use Controllers\PublicController;
@@ -21,16 +22,19 @@ class PCheckout extends PublicController
 
             $carrito = $_SESSION["carrito_compras"];
 
+            // URLs absolutas para PayPal
+            $cancelUrl = "http://localhost:8080/nw202503mvc/index.php?page=Mantenimientos-PCarrito";
+            $returnUrl = "http://localhost:8080/nw202503mvc/index.php?page=Mantenimientos-PConfirm";
+
             $PayPalOrder = new PayPalOrder(
                 "orden_" . time(),
-                "http://127.0.0.1/cafeteriaNW2025/index.php?page=Mantenimientos-PCarrito",
-                "http://127.0.0.1/cafeteriaNW2025/index.php?page=Mantenimientos-PConfirm",
-                
+                $cancelUrl,
+                $returnUrl
             );
             $total = 0;
 
             $total = 0;
-            
+
 
             foreach ($carrito as $prod) {
 
@@ -39,7 +43,7 @@ class PCheckout extends PublicController
 
                 $PayPalOrder->addItem(
                     $prod["nombre_producto"],
-                    $prod["descripcion_producto"],
+                    $prod["nombre_producto"],
                     "PRD" . $prod["id_producto"],
                     floatval($prod["precio_producto"]),
                     0,
@@ -49,7 +53,7 @@ class PCheckout extends PublicController
 
                 $id_producto = $prod["id_producto"];
                 $cantidad_compra = $prod["cantidad_compra"];
-                $valor = $subtotal; 
+                $valor = $subtotal;
 
                 DaoProductos::Guardar_compra($id_producto, $cantidad_compra, $valor);
             }
@@ -77,6 +81,5 @@ class PCheckout extends PublicController
         }
 
         Site::redirectTo("index.php?page=Mantenimientos-Products");
-        
     }
 }

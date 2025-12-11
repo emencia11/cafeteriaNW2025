@@ -1,9 +1,18 @@
 <section class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="m-0">Listado de Productos</h2>
-        {{if product_INS}}
-        <a class="btn btn-primary" href="index.php?page=Mantenimientos-Product&mode=INS">Nuevo Producto</a>
-        {{endif product_INS}}
+        <div class="d-flex gap-2">
+            {{if product_INS}}
+            <a class="btn btn-primary" href="index.php?page=Mantenimientos-Product&mode=INS">
+                <i class="bi bi-plus-circle"></i> Nuevo Producto
+            </a>
+            {{endif product_INS}}
+            {{if carrito_access}}
+            <a class="btn btn-success" href="index.php?page=Mantenimientos-PCarrito">
+                <i class="bi bi-cart"></i> Carrito ({{carrito_cantidad}})
+            </a>
+            {{endif carrito_access}}
+        </div>
     </div>
 
     <!-- Estadísticas -->

@@ -13,6 +13,7 @@ class Products extends PrivateController
     private $product_UPD = false;
     private $product_DEL = false;
     private $product_INS = false;
+    private $carrito_access = false;
 
     private $viewData = [];
 
@@ -51,6 +52,10 @@ class Products extends PrivateController
         $this->viewData["stock_bajo"] = $estadisticas['stock_bajo'] ?? 0;
         $this->viewData["sin_stock"] = $estadisticas['sin_stock'] ?? 0;
 
+        // Información del carrito
+        $carrito = isset($_SESSION["carrito_compras"]) ? $_SESSION["carrito_compras"] : array();
+        $this->viewData["carrito_cantidad"] = count($carrito);
+
         $this->setParamsToDataView();
 
         Renderer::render("mantenimientos/products/products", $this->viewData);
@@ -62,6 +67,7 @@ class Products extends PrivateController
         $this->product_UPD = $this->isFeatureAutorized("Products_UPD");
         $this->product_DEL = $this->isFeatureAutorized("Products_DEL");
         $this->product_INS = $this->isFeatureAutorized("Products_INS");
+        $this->carrito_access = $this->isFeatureAutorized("Menu_PaymentCheckout");
     }
 
     private function setParamsToDataView(): void
@@ -71,5 +77,6 @@ class Products extends PrivateController
         $this->viewData["product_UPD"] = $this->product_UPD;
         $this->viewData["product_DEL"] = $this->product_DEL;
         $this->viewData["product_INS"] = $this->product_INS;
+        $this->viewData["carrito_access"] = $this->carrito_access;
     }
 }

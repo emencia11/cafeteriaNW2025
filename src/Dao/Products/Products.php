@@ -180,18 +180,6 @@ class Products extends Table
         return self::executeNonQuery($sqlstr, $params);
     }
 
-    public static function Guardar_compra($id_producto, $cantidad_comprada, $valor){
-        $sqlstr = "INSERT INTO detalle_compra (id_producto, cantidad_comprada,valor) VALUES(:id_producto, :cantidad_comprada, :valor);";
-
-        $params = [
-            "id_producto" => $id_producto,
-            "cantidad_comprada" => $cantidad_comprada,
-            "valor" => $valor
-        ];
-        return self::executeNonQuery($sqlstr, $params);
-    }
-
-    
     /**
      * Obtener productos con stock bajo (menos de 10 unidades)
      */
@@ -244,5 +232,16 @@ class Products extends Table
     {
         $sqlstr = "SELECT id_marca, nombre_marca FROM marcas ORDER BY nombre_marca ASC;";
         return self::obtenerRegistros($sqlstr, []);
+    }
+    public static function Guardar_compra($id_producto, $cantidad_comprada, $valor)
+    {
+        $sqlstr = "INSERT INTO detalle_compra (id_producto, cantidad_comprada,valor) VALUES(:id_producto, :cantidad_comprada, :valor);";
+
+        $params = [
+            "id_producto" => $id_producto,
+            "cantidad_comprada" => $cantidad_comprada,
+            "valor" => $valor
+        ];
+        return self::executeNonQuery($sqlstr, $params);
     }
 }

@@ -18,24 +18,50 @@
         </div>
     {{endif hasErrores}}
 
-    <form action="index.php?page=Mantenimientos-Product&mode={{mode}}&id_producto={{id_producto}}" 
-          method="POST" 
-          enctype="multipart/form-data">
-        <input type="hidden" name="vlt" value="{{token}}">
-        <div class="row g-3">
-            <input type="text" value="{{codigoReadonly}}" style="display:none;"/>
-            <input type="hidden" name="id_producto" value="{{id_producto}}">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form action="index.php?page=Mantenimientos-Product&mode={{mode}}&id_producto={{id_producto}}" 
+                  method="POST" 
+                  enctype="multipart/form-data"
+                  id="formProducto">
 
-            <div class="row align-items-start mt-3 pt-2">
-                
-                <div class="col-md-5 mb-3">
-                        <div class="mb-2">
-                            <img src="{{imagen_producto}}" 
-                                 alt="{{nombre_producto}}" 
-                                 class="img-fluid rounded" style="width:70%;"/>
+                <input type="hidden" name="vlt" value="{{token}}">
+                <input type="hidden" name="id_producto" value="{{id_producto}}">
+
+                <div class="row">
+                    <!-- Columna izquierda: Imagen -->
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Imagen del Producto</label>
+                            
+                            {{ifnot isDisplay}}
+                                <input type="file" class="form-control" name="imagen_producto" 
+                                       id="imagen_producto" accept="image/*" {{readonly}} 
+                                       onchange="previewImage(event)" />
+                                <small class="form-text text-muted">Opcional - Formatos: JPG, PNG, GIF (Máx. 2MB)</small>
+                            {{endifnot isDisplay}}
+                            
+                            <div class="mt-3 text-center">
+                                {{if imagen_producto}}
+                                <img id="preview" 
+                                     src="{{imagen_producto}}" 
+                                     alt="Vista previa" 
+                                     class="img-fluid rounded border"
+                                     style="max-height: 300px;"/>
+                                {{endif imagen_producto}}
+                                {{ifnot imagen_producto}}
+                                <div class="bg-light d-flex align-items-center justify-content-center rounded border" style="height: 300px;">
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-image" style="font-size: 3rem;"></i>
+                                        <p class="mb-0 mt-2">Sin imagen</p>
+                                    </div>
+                                </div>
+                                {{endifnot imagen_producto}}
+                            </div>
                         </div>
                     </div>
 
+                    <!-- Columna derecha: Datos del producto -->
                     <div class="col-md-8">
                         <div class="row">
                             <div class="col-md-6 mb-3">
